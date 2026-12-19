@@ -1,8 +1,9 @@
 // Offline cache: after one visit the whole app works with no connection.
-const CACHE = "sunopaper-v2";
+const CACHE = "sunopaper-v3";
 const FILES = [
   "./", "index.html", "exam.html", "check.html", "css/style.css",
-  "js/paper.js", "js/engine.js", "js/mathspeech.js", "js/render.js", "js/speech.js", "js/store.js", "js/exam.js", "js/checker.js", "js/check.js",
+  "js/paper.js", "js/engine.js", "js/mathspeech.js", "js/render.js", "js/speech.js", "js/store.js", "js/exam.js", "js/checker.js", "js/check.js", "js/home.js",
+  "fonts/atkinson-hyperlegible-next-latin-400-normal.woff2", "fonts/atkinson-hyperlegible-next-latin-400-italic.woff2", "fonts/atkinson-hyperlegible-next-latin-700-normal.woff2", "fonts/atkinson-hyperlegible-next-latin-800-normal.woff2", "fonts/atkinson-hyperlegible-mono-latin-400-normal.woff2", "fonts/atkinson-hyperlegible-mono-latin-700-normal.woff2", "fonts/instrument-serif-latin-400-normal.woff2", "fonts/instrument-serif-latin-400-italic.woff2",
   "vendor/temml.mjs", "vendor/mammoth.browser.min.js",
   "papers/aptitude-1.txt", "papers/law-basics-1.txt", "papers/messy-paper.txt", "manifest.webmanifest", "icon.svg",
 ];

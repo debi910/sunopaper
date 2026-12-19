@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SunoPaper: rehearse a screen-reader exam before exam day</title>
 <meta name="description" content="A free, offline practice exam for blind and low-vision candidates, and a checker that shows teachers which parts of a question paper break when read aloud.">
+<meta name="theme-color" content="#f8f4ea">
+<link rel="preload" href="fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/atkinson-hyperlegible-next-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -12,54 +15,124 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site">
-  <a class="brand" href="./"><span class="stamp">सुनो</span>SunoPaper</a>
-  <nav class="site" aria-label="Site"><a href="exam.html?paper=aptitude-1">Practice exam</a><a href="check.html">Check a paper</a></nav>
+  <a class="brand" href="./" aria-current="page"><span class="stamp" lang="hi">सुनो</span>SunoPaper</a>
+  <nav class="site" aria-label="Site"><a href="exam.html?paper=aptitude-1">Practice exam</a><a href="check.html">Check a paper</a><a href="https://github.com/debi910/sunopaper">Source</a></nav>
 </header>
 <main id="main" tabindex="-1">
-  <h1>Rehearse a screen-reader exam before exam day.</h1>
-  <p class="lede">Blind candidates in India are starting to win the right to sit exams with a screen reader instead of a scribe. But there is nowhere to practise the exam screen, and most question papers were never written to be heard. SunoPaper is a free practice exam built for screen readers such as NVDA, JAWS, Narrator, VoiceOver and TalkBack, plus a checker that shows a teacher exactly what in their paper will break when it is read aloud.</p>
-
-  <div class="card" style="border-color: var(--stamp)">
-    <h2 style="margin-top:0">Try it in 30 seconds, with the screen off</h2>
-    <p>Lights-out mode blacks out your screen and the page talks to you. Press Enter once to start, then answer using only your ears and the keyboard: press <span class="kbd">1</span> to <span class="kbd">4</span> to choose, <span class="kbd">Enter</span> to save and go on (as in the real exam, a choice only counts once saved), <span class="kbd">R</span> to repeat, <span class="kbd">L</span> to turn the lights back on.</p>
-    <p class="row"><a class="button stamp" href="exam.html?paper=aptitude-1&amp;lights=1&amp;listen=1&amp;autostart=1">Start with the lights out</a>
-    <span class="hint">Needs sound. Uses your device's own voices; nothing is sent anywhere.</span></p>
-  </div>
-
-  <div class="cards">
-    <section class="card" aria-labelledby="c1">
-      <h2 id="c1">For candidates: practice exams</h2>
-      <p>The same layout as Indian computer-based tests: question list, mark for review, save and next, a timer with compensatory time, negative marking. Maths can be read as MathML or as plain words.</p>
-      <ul>
-        <li><a href="exam.html?paper=aptitude-1">Quantitative aptitude, set 1</a> (8 questions, maths)</li>
-        <li><a href="exam.html?paper=law-basics-1">Business law basics, set 1</a> (6 questions, one written answer)</li>
+  <section class="hero" aria-labelledby="hero-h">
+    <div>
+      <p class="eyebrow">For blind and low-vision candidates in India</p>
+      <h1 id="hero-h">Rehearse the exam <em>before</em> exam day.</h1>
+      <p class="lede">Courts are now letting blind candidates sit exams with a screen reader instead of a scribe. But there is nowhere to practise the exam screen, and most question papers were never written to be heard. SunoPaper is a practice exam built to be heard, and a checker that shows teachers what in their paper will break when it is read aloud.</p>
+      <div class="row ctas">
+        <a class="button stamp" href="exam.html?paper=aptitude-1&amp;lights=1&amp;listen=1&amp;autostart=1">Take the full exam, lights out</a>
+        <a class="button secondary" href="check.html">Check a paper</a>
+      </div>
+      <ul class="facts">
+        <li>Free, no sign-up</li>
+        <li>Works offline</li>
+        <li>Nothing leaves your device</li>
+        <li>No AI in the app</li>
       </ul>
+    </div>
+
+    <section class="demo" id="demo" aria-labelledby="demo-h">
+      <div class="demo-bar">
+        <h2 class="label" id="demo-h" style="margin:0"><span class="dot" aria-hidden="true"></span>Live demo, try it here</h2>
+        <div role="tablist" aria-label="Demo">
+          <button type="button" role="tab" id="tab-cand" aria-selected="true" aria-controls="panel-cand">Candidate</button>
+          <button type="button" role="tab" id="tab-teach" aria-selected="false" aria-controls="panel-teach" tabindex="-1">Teacher</button>
+        </div>
+      </div>
+
+      <div class="demo-body" role="tabpanel" id="panel-cand" aria-labelledby="tab-cand">
+        <div class="demo-q-top">
+          <span id="demo-meta">Quantitative aptitude · 2 marks</span>
+          <span class="timer" id="demo-timer" aria-hidden="true">14:59</span>
+        </div>
+        <h3 id="demo-qh">Question 1 of 2</h3>
+        <div class="qtext" id="demo-q"></div>
+        <form id="demo-form" autocomplete="off">
+          <fieldset style="border:0;padding:0;margin:0;background:none">
+            <legend class="sr-only">Choose one answer</legend>
+            <div class="options" id="demo-options"></div>
+          </fieldset>
+        </form>
+        <div class="actions">
+          <button type="button" class="stamp" id="demo-save">Save and next</button>
+          <button type="button" class="secondary" id="demo-hear">Hear it</button>
+          <button type="button" class="secondary" id="demo-lights">Lights out</button>
+        </div>
+        <p class="demo-status" id="demo-status" role="status" aria-live="polite">Choose an option, then save. A choice only counts once saved, as in the real exam.</p>
+        <div class="mini-palette" id="demo-pal" aria-hidden="true"></div>
+        <div class="demo-dark" id="demo-dark">
+          <p class="hint">LIGHTS OUT · Press 1 to 4 to choose, Enter to save, R to repeat</p>
+          <p class="cap" id="demo-cap" aria-hidden="true"></p>
+          <button type="button" id="demo-lights-off">Turn the lights back on</button>
+        </div>
+      </div>
+
+      <div class="demo-body" role="tabpanel" id="panel-teach" aria-labelledby="tab-teach" hidden>
+        <label for="demo-src">A question as a busy teacher typed it. Edit it and watch the report change.</label>
+        <textarea id="demo-src" spellcheck="false" rows="7"></textarea>
+        <div class="tally" id="demo-tally" aria-live="polite"></div>
+        <div class="row">
+          <button type="button" class="stamp" id="demo-fix">Apply safe fixes</button>
+          <button type="button" class="secondary" id="demo-reset">Reset</button>
+          <a class="button ghost" href="check.html">Open the full checker</a>
+        </div>
+        <div class="demo-findings" id="demo-findings"></div>
+      </div>
     </section>
-    <section class="card" aria-labelledby="c2">
-      <h2 id="c2">For teachers: check a paper</h2>
-      <p>Paste a question paper or open a Word file. SunoPaper lists every part that a screen reader will misread or skip: pictures with no description, maths typed as symbols, CAPITALS, underscore blanks, “the figure below”, “the shaded part”. Fix it, then send it out as a practice exam.</p>
-      <p><a class="button" href="check.html">Check a question paper</a></p>
-    </section>
+  </section>
+
+  <div class="section-head"><h2>How it works</h2><p class="muted" style="margin:0">Two people, one paper.</p></div>
+  <ol class="steps">
+    <li><h3>A teacher checks the paper</h3><p>Paste it or open a Word file. Thirteen fixed rules find pictures with no description, maths typed as symbols, “the shaded part”, blanks made of underscores. Each finding cites its source and has a fix-it button.</p></li>
+    <li><h3>It becomes a practice exam</h3><p>One click turns the checked paper into a timed exam with the layout of Indian computer-based tests: question palette, save and next, mark for review, negative marking, compensatory time.</p></li>
+    <li><h3>The candidate rehearses by ear</h3><p>With NVDA, JAWS or VoiceOver, or with the page's own voice. Maths is read as unambiguous words. Afterwards: explanations, time per question, and a retry of only the ones they missed.</p></li>
+  </ol>
+
+  <div class="section-head"><h2>Why this exists</h2><p class="muted" style="margin:0">Every figure links to its source.</p></div>
+  <div class="stats">
+    <div class="stat"><div class="num">58.6%</div><p>of visually impaired candidates rated Indian computer-based test screens 2 out of 5 or worse (<a href="https://pdfs.semanticscholar.org/85f3/a6160d8114c361752208fe8e597d8a83b83e.pdf">IIT Kanpur survey, 2021</a>).</p></div>
+    <div class="stat"><div class="num">27.3%</div><p>of scribe users said the scribe improved their performance (same survey).</p></div>
+    <div class="stat"><div class="num">0</div><p>official mock computer-based exams for blind candidates, as they put it on the <a href="https://www.mail-archive.com/accessindia@accessindia.org.in/msg149181.html">AccessIndia list, December 2025</a>.</p></div>
+    <div class="stat"><div class="num">17 Dec</div><p>2026: the Kerala High Court let a blind student write his Company Secretary exam with NVDA instead of a scribe (<a href="https://lawtrend.in/visually-impaired-student-can-take-cs-exam-using-screen-reading-software-instead-of-scribe-kerala-high-court">LawTrend</a>).</p></div>
   </div>
 
-  <h2>Why this exists</h2>
-  <ul>
-    <li>In a survey of visually impaired candidates who sat Indian computer-based tests, 58.6% rated the exam interface 2 out of 5 or worse, and only 27.3% of those who used a scribe said the scribe helped their performance (<a href="https://pdfs.semanticscholar.org/85f3/a6160d8114c361752208fe8e597d8a83b83e.pdf">Patel, Karkare and Raheja, IIT Kanpur, 2021</a>).</li>
-    <li>Blind candidates say there are “no official mock computer-based exams” and that maths needs MathML (<a href="https://www.mail-archive.com/accessindia@accessindia.org.in/msg149181.html">AccessIndia list, December 2025</a>).</li>
-    <li>UPSC told the Supreme Court that “the proper infrastructure is not yet available” for screen-reader exams, naming accessible question formatting among the open problems (<a href="https://www.verdictum.in/court-updates/supreme-court/upsc-tells-supreme-court-that-it-will-introduce-screen-reader-software-for-visually-impaired-candidates-in-exams-1596412">Verdictum, 31 October 2025</a>).</li>
-    <li>On 17 December 2026 the Kerala High Court ordered that a blind student may sit his Company Secretary exam with the NVDA screen reader instead of a scribe (<a href="https://lawtrend.in/visually-impaired-student-can-take-cs-exam-using-screen-reading-software-instead-of-scribe-kerala-high-court">LawTrend</a>).</li>
-  </ul>
+  <div class="section-head"><h2>Does it work?</h2><p class="muted" style="margin:0">Pre-planned tests, <a href="https://github.com/debi910/sunopaper/blob/main/eval/RESULTS-run1.md">first run</a>, on test sets we wrote.</p></div>
+  <div class="split">
+    <div class="card">
+      <h3>Problems found in 24 paper fragments</h3>
+      <div class="compare">
+        <div class="bar"><span>SunoPaper</span><span class="track" aria-hidden="true"><span class="fill" style="display:block;width:96%"></span></span><b class="tnum">23 / 24</b></div>
+        <div class="bar"><span>axe-core</span><span class="track" aria-hidden="true"><span class="fill base" style="display:block;width:17%"></span></span><b class="tnum">4 / 24</b></div>
+      </div>
+      <p class="hint">Neither flagged any of the 16 clean fragments. axe-core is a standard web accessibility checker, not built for exam papers.</p>
+    </div>
+    <div class="card">
+      <h3>Confusable maths pairs that sound different</h3>
+      <div class="compare">
+        <div class="bar"><span>SunoPaper</span><span class="track" aria-hidden="true"><span class="fill" style="display:block;width:100%"></span></span><b class="tnum">30 / 30</b></div>
+        <div class="bar"><span>Plain text</span><span class="track" aria-hidden="true"><span class="fill base" style="display:block;width:27%"></span></span><b class="tnum">8 / 30</b></div>
+      </div>
+      <p class="hint">Like “the square root of x+1” versus “the square root of x, plus 1”. In 5 pairs only a closing phrase (“end root”) tells them apart.</p>
+    </div>
+  </div>
 
-  <h2>Where it stops</h2>
-  <ul>
-    <li>Practice and classroom tests only. It is not a secure exam system and does no proctoring.</li>
-    <li>It never invents a description for a picture. It flags the picture so a teacher can write one.</li>
+  <div class="section-head"><h2>Where it stops</h2></div>
+  <ul class="limits">
+    <li>Practice and classroom tests only. Not a secure exam system, no proctoring.</li>
+    <li>It never invents a description for a picture; it asks a teacher to write one.</li>
     <li>Written answers are not marked automatically.</li>
-    <li>No accounts and no personal data. Everything stays in your browser. All sample questions are original.</li>
-    <li>Tested automatically (axe-core, keyboard only, recorded speech). Hands-on screen reader testing is in progress, and it has not yet been tested with blind candidates. See the test results in the project's README.</li>
+    <li>No accounts and no personal data. All sample questions are original.</li>
+    <li>Tested automatically (axe-core, keyboard only, recorded speech). Not yet tested with blind candidates.</li>
+    <li>Its exam screen is modelled on Indian computer-based tests, not a copy of any vendor's.</li>
   </ul>
 </main>
-<footer class="site"><p>SunoPaper is open source (MIT). Maths rendering by Temml (MIT), Word import by mammoth.js (BSD-2-Clause).</p></footer>
+<footer class="site"><p>SunoPaper is open source (MIT). Maths by Temml (MIT), Word import by mammoth.js (BSD-2-Clause), type by Atkinson Hyperlegible Next and Instrument Serif (SIL OFL).</p></footer>
+<script type="module" src="js/home.js"></script>
 <script>if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});</script>
 </body>
 </html>

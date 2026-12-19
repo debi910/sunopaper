@@ -32,3 +32,9 @@ All work in this repository was created from 19 December 2026 onwards. Times are
 - Word equations are marked "[EQUATION MISSING]" at the place they were, so the checker points at the line and the teacher can retype them.
 - Deploy runs only after tests pass on a push to main; the evaluation step fails CI if an evaluation fails.
 - Home page keys corrected; README corrected (run 1 strict maths count is 25/30).
+
+## 2026-12-19 (late night): design pass
+- New visual design: self-hosted Atkinson Hyperlegible Next (made for low-vision readers) for text, Instrument Serif for display, a calmer exam-hall palette, cards, focus rings, dark theme.
+- Motion follows Emil Kowalski's design-engineering rules (github.com/emilkowalski/skills): only rare events animate, ease-out under 300 ms, press feedback, hover only on real pointers, nothing on keyboard actions, reduced-motion respected.
+- Home page live demo: answer two real questions, hear them, lights out with captions, and a teacher tab that runs the real checker as you type.
+- Start screen settings in a grid; phone header no longer sticky; new screenshots.

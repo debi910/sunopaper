@@ -214,3 +214,32 @@ test("round-2 audit regressions: tables, autostart never wipes a saved attempt, 
   assert.equal(await page.locator("#palette li:nth-child(1) button").getAttribute("aria-label"), "Question 1, answered");
   await page.close();
 });
+
+test("home page live demo: answer by keyboard, lights out with captions, teacher tab checks and fixes", async () => {
+  const page = await env.browser.newPage();
+  await page.addInitScript(SPEECH_STUB);
+  await page.goto(env.base + "/");
+  await page.waitForSelector("#demo-options input");
+  assert.deepEqual(await axeViolations(page), [], "home page with demo");
+  await page.locator("#demo-options input[value='C']").check();
+  await page.click("#demo-save");
+  assert.match(await page.locator("#demo-status").textContent(), /Saved: option C, ₹150/);
+  assert.equal(await page.locator("#demo-qh").textContent(), "Question 2 of 2");
+  await page.click("#demo-lights");
+  assert.ok(await page.locator("#demo-dark").isVisible());
+  assert.match(await page.locator("#demo-cap").textContent(), /Question 2 of 2/);
+  await page.keyboard.press("1");
+  await page.keyboard.press("Enter");
+  assert.match(await page.locator("#demo-status").textContent(), /Demo done: \d of 2 correct/);
+  await page.keyboard.press("Escape");
+  assert.ok(!(await page.locator("#demo-dark").isVisible()));
+  // Teacher tab, reached with the arrow keys as in the ARIA tabs pattern.
+  await page.locator("#tab-cand").focus();
+  await page.keyboard.press("ArrowRight");
+  assert.equal(await page.evaluate(() => document.activeElement.id), "tab-teach");
+  assert.match(await page.locator("#demo-tally").textContent(), /2 blockers/);
+  await page.click("#demo-fix");
+  assert.match(await page.locator("#demo-src").inputValue(), /A\) \$1\\frac\{3\}\{4\}\$/);
+  assert.deepEqual(await axeViolations(page), [], "teacher tab");
+  await page.close();
+});

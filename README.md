@@ -10,6 +10,8 @@
 
 ## For judges: try it in 30 seconds
 
+The [home page](https://debi910.github.io/sunopaper/) has a live demo you can use right there: answer two questions, turn the lights out, or switch to the teacher tab and watch the checker work as you type.
+
 1. Open the [lights-out demo](https://debi910.github.io/sunopaper/exam.html?paper=aptitude-1&lights=1&listen=1&autostart=1). Turn your sound on.
 2. Press Enter once (browsers only allow speech after a key press). The screen goes black and the page reads question 1 aloud. Press **3** to choose option C, then **Enter** to save and go on (as in the real exam, a choice counts only once saved). **R** repeats, **S** gives a summary, **T** the time left, **L** turns the lights back on.
 3. Then open the [paper checker](https://debi910.github.io/sunopaper/check.html), choose **Load a messy sample paper**, then **Apply safe automatic fixes**. Use **Describe this picture** and **Fix this line** on the remaining blockers until the report says 0 blockers, then **Open as a practice exam**.
@@ -20,12 +22,12 @@ To run everything locally (Node 22 and Google Chrome):
 git clone https://github.com/debi910/sunopaper && cd sunopaper
 npm ci
 npm test            # 34 unit tests
-npm run test:e2e    # 8 browser tests: keyboard-only exam, listen mode, resume, teacher flow, hand fixes, Word equations, tables, axe + phone width
+npm run test:e2e    # 9 browser tests: keyboard-only exam, listen mode, resume, teacher flow, hand fixes, Word equations, tables, home demo, axe + phone width
 npm run eval        # pre-registered evaluations, writes eval/RESULTS.md
 npm run serve       # http://127.0.0.1:8080/
 ```
 
-Expected: `# pass 34` and `# pass 8`, and both evaluations print **PASS**.
+Expected: `# pass 34` and `# pass 9`, and both evaluations print **PASS**.
 
 ## The problem
 
@@ -139,7 +141,7 @@ Manual script: start the aptitude paper with the screen reader on and listen mod
 
 - No learner data is used. All questions are original.
 - Facts quoted in the app and this README link to their sources above.
-- Temml, MIT licence (`site/vendor/TEMML-LICENSE.txt`). mammoth.js, BSD-2-Clause (`site/vendor/MAMMOTH-LICENSE.txt`). axe-core (MPL-2.0) and Playwright (Apache-2.0) are used only in tests.
+- Temml, MIT licence (`site/vendor/TEMML-LICENSE.txt`). mammoth.js, BSD-2-Clause (`site/vendor/MAMMOTH-LICENSE.txt`). Fonts: Atkinson Hyperlegible Next and Mono (Braille Institute, designed for low-vision readers) and Instrument Serif, all SIL Open Font License (`site/fonts/`). axe-core (MPL-2.0) and Playwright (Apache-2.0) are used only in tests.
 
 ## Credits
 
