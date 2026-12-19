@@ -1,0 +1,204 @@
+=== problem: image-no-description
+Q [MCQ] [1]
+Identify the organ labelled P.
+![](heart.png)
+A) Lungs
+B) Heart *
+=== problem: image-no-description
+Q [MCQ] [2]
+Study the map and answer.
+![](india-rivers.jpg)
+Which river flows into the Arabian Sea?
+A) Ganga
+B) Narmada *
+=== problem: image-no-description
+![](logo.png)
+Q [MCQ] [1]
+What is the capital of Odisha?
+A) Bhubaneswar *
+B) Cuttack
+=== problem: maths-as-picture
+Q [NUM] [2]
+Evaluate ![formula](integral.png) for x = 2.
+Answer: 4
+=== problem: maths-as-picture
+Q [MCQ] [1]
+The roots of ![](quadratic.png) are:
+A) 1 and 2 *
+B) 2 and 3
+=== problem: maths-as-picture
+Q [NUM] [1]
+Find the value: ![equation 3x = 12](eq.png)
+Answer: 4
+=== problem: figure-reference
+Q [MCQ] [2]
+In the diagram above, which angle is obtuse?
+A) Angle A
+B) Angle B *
+=== problem: figure-reference
+Q [MCQ] [1]
+Using the graph shown below, find the speed at 4 seconds.
+A) 10 m/s *
+B) 20 m/s
+=== problem: figure-reference
+Q [NUM] [2]
+Refer to the circuit given below and find the total resistance in ohms.
+Answer: 6
+=== problem: sensory-instruction
+Q [MCQ] [1]
+Choose the word in bold that is a verb.
+The dog quickly ran home.
+A) dog
+B) ran *
+=== problem: sensory-instruction
+Q [MCQ] [1]
+Match the items on the left with the correct meaning.
+A) 1-b, 2-a *
+B) 1-a, 2-b
+=== problem: sensory-instruction
+Q [MCQ] [2]
+What fraction of the circle is shaded part?
+A) One half *
+B) One third
+=== problem: unicode-maths
+Q [NUM] [1]
+Find 7² − 4².
+Answer: 33
+=== problem: unicode-maths
+Q [MCQ] [1]
+If a ≥ 5 and a ≤ 5, then a is:
+A) 5 *
+B) 0
+=== problem: unicode-maths
+Q [NUM] [1]
+The area of a circle of radius 7 cm, using π = 22/7, in square cm:
+Answer: 154
+=== problem: caret-or-slash-maths
+Q [NUM] [1]
+Simplify 2^3 + 3^2.
+Answer: 17
+=== problem: caret-or-slash-maths
+Q [MCQ] [1]
+Which is larger, 5/8 or 3/5?
+A) 5 over 8 *
+B) 3 over 5
+=== problem: all-caps
+Q [MCQ] [1]
+Which of these is NOT a mammal?
+A) Whale
+B) Shark *
+=== problem: all-caps
+Q [MCQ] [1]
+All of the following are fundamental rights EXCEPT:
+A) Right to equality
+B) Right to property *
+=== problem: blank-line
+Q [TEXT] [1]
+Complete the sentence: Water boils at ________ degrees Celsius at sea level.
+=== problem: blank-line
+Q [MCQ] [1]
+The ____________ is the powerhouse of the cell.
+A) Nucleus
+B) Mitochondrion *
+=== problem: table-no-header
+Q [MCQ] [2]
+Read the table and answer.
+| Rice | 40 |
+| Wheat | 35 |
+Which crop has the higher yield?
+A) Rice *
+B) Wheat
+=== problem: layout-columns
+Q [MCQ] [1]
+Column I        Column II        Column III
+A) 1-c *
+B) 1-a
+=== problem: inline-options
+Q [MCQ] [1]
+Which gas do plants absorb?
+(a) Oxygen   (b) Carbon dioxide *   (c) Nitrogen
+=== clean
+Q [MCQ] [1]
+Which of these is not a mammal?
+A) Whale
+B) Shark *
+=== clean
+Q [NUM] [2]
+Find $7^2 - 4^2$.
+Answer: 33
+=== clean
+Q [MCQ] [2]
+A right triangle has legs of 3 cm and 4 cm.
+Diagram: A right triangle with legs 3 cm and 4 cm meeting at the right angle.
+What is the length of the hypotenuse?
+A) 5 cm *
+B) 7 cm
+=== clean
+Q [MCQ] [1]
+Who wrote the Indian national anthem?
+A) Rabindranath Tagore *
+B) Bankim Chandra Chatterjee
+=== clean
+Q [MCQ] [1]
+The RBI was established in which year?
+A) 1935 *
+B) 1947
+=== clean
+Q [TEXT] [2]
+Explain in two sentences why the sky looks blue.
+=== clean
+Q [NUM] [1]
+Simplify $\frac{3}{4} + \frac{1}{4}$.
+Answer: 1
+=== clean
+Q [MCQ] [1]
+Read the table and answer.
+| Crop | Yield |
+| --- | --- |
+| Rice | 40 |
+| Wheat | 35 |
+Which crop has the higher yield?
+A) Rice *
+B) Wheat
+=== clean
+Q [MCQ] [1]
+Which planet is closest to the Sun?
+A) Venus
+B) Mercury *
+C) Earth
+D) Mars
+=== clean
+Q [NUM] [1]
+A shop sells 12 pens a day. How many pens does it sell in 7 days?
+Answer: 84
+=== clean
+Q [MCQ] [1]
+Choose the word that is a verb in this sentence: The dog quickly ran home.
+A) dog
+B) ran *
+=== clean
+Q [MCQ] [2]
+If $a \ge 5$ and $a \le 5$, what is $a$?
+A) 5 *
+B) 0
+=== clean
+Q [MCQ] [1]
+What is the SI unit of force?
+A) Newton *
+B) Joule
+=== clean
+Q [MCQ] [1]
+Which of these numbers is a perfect square?
+A) 48
+B) 49 *
+=== clean
+![The circle is divided into 4 equal parts and 2 are shaded](circle.png)
+Q [MCQ] [1]
+What fraction of the circle is shaded, as described above?
+A) One half *
+B) One third
+=== clean
+Q [MCQ] [1]
+The value of $\sqrt{144}$ is:
+A) 12 *
+B) 14
