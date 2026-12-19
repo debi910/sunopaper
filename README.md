@@ -1,6 +1,6 @@
 # SunoPaper
 
-**Rehearse a screen-reader exam before exam day.** A free, offline practice exam for blind and low-vision candidates that works with NVDA, JAWS, Narrator, VoiceOver and TalkBack, or speaks for itself. It comes with a checker that shows a teacher exactly which parts of a question paper will break when read aloud.
+**Rehearse a screen-reader exam before exam day.** A free, offline practice exam for blind and low-vision candidates, built for screen readers such as NVDA, JAWS, Narrator, VoiceOver and TalkBack, or able to speak for itself. (Automated accessibility checks pass; hands-on screen reader testing is listed below.) It comes with a checker that shows a teacher exactly which parts of a question paper will break when read aloud.
 
 *सुनो (suno) means "listen".*
 
@@ -11,21 +11,21 @@
 ## For judges: try it in 30 seconds
 
 1. Open the [lights-out demo](https://debi910.github.io/sunopaper/exam.html?paper=aptitude-1&lights=1&listen=1&autostart=1). Turn your sound on.
-2. Press Enter once (browsers only allow speech after a key press). The screen goes black and the page reads question 1 aloud. Press **3** to answer, **N** for the next question, **R** to repeat, **S** for a summary, **L** to turn the lights back on.
-3. Then open the [paper checker](https://debi910.github.io/sunopaper/check.html), choose **Load a messy sample paper**, then **Apply safe automatic fixes**, then **Open as a practice exam**.
+2. Press Enter once (browsers only allow speech after a key press). The screen goes black and the page reads question 1 aloud. Press **3** to choose option C, then **Enter** to save and go on (as in the real exam, a choice counts only once saved). **R** repeats, **S** gives a summary, **T** the time left, **L** turns the lights back on.
+3. Then open the [paper checker](https://debi910.github.io/sunopaper/check.html), choose **Load a messy sample paper**, then **Apply safe automatic fixes**. Use **Describe this picture** and **Fix this line** on the remaining blockers until the report says 0 blockers, then **Open as a practice exam**.
 
 To run everything locally (Node 22 and Google Chrome):
 
 ```
 git clone https://github.com/debi910/sunopaper && cd sunopaper
 npm ci
-npm test            # 26 unit tests
-npm run test:e2e    # 5 browser tests: keyboard-only exam, listen mode, resume, teacher flow, axe + phone width
+npm test            # 28 unit tests
+npm run test:e2e    # 7 browser tests: keyboard-only exam, listen mode, resume, teacher flow, hand fixes to 0 blockers, Word equations, axe + phone width
 npm run eval        # pre-registered evaluations, writes eval/RESULTS.md
 npm run serve       # http://127.0.0.1:8080/
 ```
 
-Expected: `# pass 26` and `# pass 5`, and both evaluations print **PASS**.
+Expected: `# pass 28` and `# pass 7`, and both evaluations print **PASS**.
 
 ## The problem
 
@@ -40,24 +40,28 @@ But a right is not the same as being ready:
 ## What it does
 
 **For candidates: a practice exam built to be heard.**
-- The layout of Indian computer-based tests: question list with answered, not answered, marked for review and not visited; Save and next; Mark for review; Clear; Submit with a summary; negative marking; numeric-entry questions.
+- The layout of Indian computer-based tests: question list with not visited, not answered, answered, marked for review, and answered and marked; Save & Next; Save & Mark for review; Mark for review & Next; Clear response; Submit with a summary; negative marking; numeric-entry questions. As in those exams, choosing an option does not save it until you press Save.
 - Compensatory time (20 minutes per hour, as in the 2022 Ministry of Social Justice guidelines), with spoken warnings at half time, 10, 5 and 1 minute, never a ticking announcement every second.
 - Maths as real MathML for screen readers that read maths, or as unambiguous plain words ("the fraction with numerator x plus 1 and denominator 2, end fraction") for those that do not.
 - Diagram descriptions written by the teacher, shown and read with the question.
 - **Listen mode** speaks the page with the device's own offline voices, with single-key commands. **Lights-out mode** blacks out the screen so sighted teachers, parents and judges can feel the task.
 - Autosave and resume, so a crashed screen reader or a reload does not lose the attempt.
-- A results review with explanations and a practice report (time spent per question).
+- A results review with explanations, a practice report (time spent per question), and **Practise my wrong and skipped questions**, which builds a short new test from them.
 
 **For teachers: a paper checker.**
-- Paste a paper or open a Word file. Twelve fixed rules find what a screen reader will misread or skip. Each finding says why, how to fix it, and which source the rule is based on.
-- Safe automatic fixes convert look-alike maths symbols, fractions and powers to maths, lower-case shouted CAPITALS, turn underscore blanks into the word "blank", and split options squeezed onto one line. They never write a picture description: only a person who can see the picture should.
+- Paste a paper or open a Word file. Thirteen fixed rules find what a screen reader will misread or skip. Each finding says why, how to fix it, and which source the rule is based on.
+- Safe automatic fixes convert look-alike maths symbols, fractions and powers to maths, lower-case emphasis words such as NOT and EXCEPT, turn underscore blanks into the word "blank", and split options squeezed onto one line. They leave names ("B. R. Ambedkar"), labels ("triangle ABC") and existing maths alone, and never write a picture description: only a person who can see the picture should.
+- Every finding has its own button: **Fix this line**, **Describe this picture** (adds a `Diagram:` line) or **Type this maths**.
+- Word files: equations made with Word's equation tool cannot be imported, so the checker raises a blocker that says how many there are, instead of losing them silently.
 - One click turns the checked paper into a practice exam.
 
 ![The paper checker report on a messy maths paper: blockers for a picture with no description and an instruction that depends on position, warnings for look-alike maths symbols](docs/img/checker.png)
 
 ## Results
 
-From `npm run eval`, pre-registered in [eval/PREREGISTRATION.md](eval/PREREGISTRATION.md) before the test sets were written. Full output in [eval/RESULTS.md](eval/RESULTS.md).
+From `npm run eval`. The plan and pass bars were committed in [eval/PREREGISTRATION.md](eval/PREREGISTRATION.md) before the test sets. Both were written by us on the same day, so this guards against moving the pass bar, not against writing easy tests.
+
+The result we quote is **run 1**, kept unchanged in [eval/RESULTS-run1.md](eval/RESULTS-run1.md):
 
 | Test | SunoPaper | Simple baseline |
 |---|---|---|
@@ -65,15 +69,19 @@ From `npm run eval`, pre-registered in [eval/PREREGISTRATION.md](eval/PREREGISTR
 | E1. Clean fragments wrongly flagged | 0/16 | 0/16 |
 | E2. Pairs of easily confused maths expressions that sound different when read aloud | **100%** (30/30, 95% CI 89–100%) | Plain-text reading: 27% (8/30) |
 
-The one miss in E1 is an instruction that depends on bold text ("Choose the word in bold"). It is reported, not tuned away.
+Honest notes:
+- Run 1 missed "Choose the word in bold". We later added a rule for it, so newer runs ([eval/RESULTS.md](eval/RESULTS.md), 24/24) are not a held-out test.
+- In 3 of the 30 maths pairs, the only difference is a closing phrase such as "end root" (for example, the square root of x+1 versus the square root of x, plus 1). Ignoring those phrases, 27/30 pairs still sound different. This stricter count was added after run 1 and was not pre-registered.
+- Neither test involved a blind listener.
 
 ## Where it stops
 
 - Practice and classroom tests only. It is **not** a secure exam system and does no proctoring.
 - It never invents a description for a picture.
 - Written answers are not marked automatically.
+- Equations made with Word's equation tool are flagged, not imported: retype them as `$...$`.
 - No accounts, no server, no personal data. Papers and attempts stay in the browser's local storage.
-- **Not yet tested with blind candidates.** The team tested with screen readers, keyboard only and listen mode (see below). Our test sets are synthetic and written by us.
+- **Not yet tested with blind candidates.** Automated checks cover keyboard-only use, listen mode and axe-core; hands-on screen reader results are added below as they are run. Our test sets are synthetic and written by us.
 
 ## Real, test-mode, synthetic
 
@@ -101,7 +109,8 @@ site/
   js/render.js      MathML (Temml) or plain-words rendering
   js/speech.js      listen mode (Web Speech API, local voices)
   js/exam.js        the exam screen
-  js/checker.js     12 cited rules, safe auto-fix
+  js/checker.js     13 cited rules, safe auto-fix
+  js/store.js       storage that falls back to memory when the browser blocks saving
   js/check.js       the checker screen, Word import
   papers/*.txt      sample papers
 tests/  unit (node:test) and browser tests (Playwright + axe-core)

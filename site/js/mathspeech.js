@@ -16,7 +16,7 @@ const OPS = {
   ne: "is not equal to", neq: "is not equal to", approx: "is approximately equal to",
   to: "to", rightarrow: "gives", infty: "infinity", ldots: "dot dot dot", cdots: "dot dot dot",
   "%": "percent", ",": "comma", ":": "ratio", angle: "angle", degree: "degrees", circ: "degrees",
-  parallel: "is parallel to", perp: "is perpendicular to", therefore: "therefore",
+  parallel: "is parallel to", implies: "implies", iff: "if and only if", in: "is in", notin: "is not in", subset: "is a subset of", cup: "union", cap: "intersection", perp: "is perpendicular to", therefore: "therefore",
 };
 const FUNCS = { sin: "sine", cos: "cosine", tan: "tangent", log: "log", ln: "natural log", sec: "secant", cot: "cotangent", cosec: "cosecant", csc: "cosecant" };
 const ORD = { 2: "squared", 3: "cubed" };
@@ -36,11 +36,24 @@ function tokenize(src) {
       if (name === "," || name === ";" || name === "!" || name === " " || name === "quad" || name === "qquad") continue;
       if (name === "left" || name === "right") continue;
       if (name === "%") { toks.push({ k: "op", v: "%" }); continue; }
-      if (name === "{" || name === "}") { toks.push({ k: "sym", v: name === "{" ? "(" : ")" }); continue; }
+      if (name === "{" || name === "}") { toks.push({ k: "brace", v: name }); continue; }
+      if (/^(text|mathrm|textbf|textit|mbox)$/.test(name) && src[i] === "{") {
+        let depth = 0, j = i, out = "";
+        for (; j < src.length; j++) {
+          if (src[j] === "{") { if (depth++) out += "{"; continue; }
+          if (src[j] === "}") { if (--depth === 0) break; out += "}"; continue; }
+          out += src[j];
+        }
+        toks.push({ k: "textraw", v: out });
+        i = j + 1;
+        continue;
+      }
       toks.push({ k: "cmd", v: name });
       continue;
     }
     if (/[0-9.]/.test(c)) {
+      const grouped = src.slice(i).match(/^\d{1,3}(?:,\d{2})*,\d{3}(?![\d,])(?:\.\d+)?/); // 1,000 or 1,00,000
+      if (grouped) { toks.push({ k: "num", v: grouped[0].replace(/,/g, "") }); i += grouped[0].length; continue; }
       const m = src.slice(i).match(/^[0-9]+(?:\.[0-9]+)?/) || src.slice(i).match(/^\.[0-9]+/);
       if (m) { toks.push({ k: "num", v: m[0] }); i += m[0].length; continue; }
     }
@@ -80,6 +93,11 @@ function parse(toks) {
     if (t.k === "var") return { n: "var", v: t.v };
     if (t.k === "op") return { n: "op", v: t.v };
     if (t.k === "sym") return { n: "sym", v: t.v };
+    if (t.k === "textraw") return { n: "text", v: t.v.trim() };
+    if (t.k === "brace") {
+      if (t.v === "{") { const inner = seqUntilBrace(); return { n: "set", a: inner }; }
+      return null;
+    }
     if (t.k === "(" || t.k === "[" || t.k === "|") {
       const close = t.k === "(" ? ")" : t.k === "[" ? "]" : "|";
       const inner = seq(close);
@@ -99,12 +117,29 @@ function parse(toks) {
         const g = group();
         return { n: "text", v: flatText(g) };
       }
+      if (v === "binom") { const a = group(), b = group(); return { n: "binom", a, b }; }
+      if (v === "overline" || v === "bar") { const a = group(); return { n: "text", v: say(a) + " bar" }; }
+      if (v === "vec") { const a = group(); return { n: "text", v: "vector " + say(a) }; }
+      if (v === "mathbb") { const a = group(); const L = flatText(a); return { n: "text", v: ({ R: "the real numbers", N: "the natural numbers", Z: "the integers", Q: "the rational numbers", C: "the complex numbers" })[L] || "double-struck " + L }; }
+      if (v === "sum" || v === "prod" || v === "int" || v === "lim") return { n: "bigop", v };
+      if (v === "Rightarrow" || v === "implies") return { n: "op", v: "implies" };
+      if (v === "Leftrightarrow" || v === "iff") return { n: "op", v: "iff" };
       if (GREEK[v]) return { n: "var", v: GREEK[v], word: true };
       if (FUNCS[v]) return { n: "fn", v: FUNCS[v] };
       if (OPS[v]) return { n: "op", v };
       return { n: "text", v: v };
     }
     return null;
+  }
+
+  function seqUntilBrace() {
+    const items = [];
+    while (p < toks.length && !(peek().k === "brace" && peek().v === "}")) {
+      const a = atom();
+      if (a) items.push(a);
+    }
+    if (peek()) next();
+    return { n: "seq", items };
   }
 
   function seq(close) {
@@ -116,10 +151,11 @@ function parse(toks) {
       }
       let a = atom();
       if (!a) continue;
-      // postfix ^ and _
+      // postfix ^ and _ (limits for big operators)
       while (peek() && (peek().k === "^" || peek().k === "_")) {
         const k = next().k;
         const g = group();
+        if (a.n === "bigop") { if (k === "_") a.lower = g; else a.upper = g; continue; }
         a = k === "^" ? { n: "pow", base: a, exp: g } : { n: "sub", base: a, sub: g };
       }
       items.push(a);
@@ -171,7 +207,6 @@ function say(node) {
     case "group": {
       const inner = say(node.a);
       if (node.br === "|") return "the absolute value of " + inner + ", end absolute value";
-      if (isSimple(node.a)) return inner;
       return "open bracket " + inner + " close bracket";
     }
     case "frac": {
@@ -192,9 +227,19 @@ function say(node) {
       if (expTxt === "\\circ" || expTxt === "circ" || (node.exp.n === "seq" && node.exp.items.length === 1 && node.exp.items[0].n === "op" && node.exp.items[0].v === "circ")) return base + " degrees";
       if (e !== null && ORD[e]) return base + " " + ORD[e];
       if (isSimple(node.exp)) return base + " to the power " + say(node.exp);
-      return base + " to the power " + say(node.exp) + ", end power";
+      return base + " raised to the power " + say(node.exp) + ", end power";
     }
-    case "sub": return say(node.base) + " sub " + say(node.sub);
+    case "sub": {
+      if (node.base.n === "fn" && node.base.v === "log") return "log base " + say(node.sub) + " of";
+      return isSimple(node.sub) ? say(node.base) + " sub " + say(node.sub) : say(node.base) + " with subscript " + say(node.sub) + ", end subscript";
+    }
+    case "set": return "the set " + say(node.a) + ", end set";
+    case "binom": return say(node.a) + " choose " + say(node.b);
+    case "bigop": {
+      if (node.v === "lim") return "the limit" + (node.lower ? " as " + say(node.lower) : "") + " of";
+      const name = { sum: "sum", prod: "product", int: "integral" }[node.v];
+      return "the " + name + (node.lower ? " from " + say(node.lower) : "") + (node.upper ? " to " + say(node.upper) : "") + " of";
+    }
     default: return "";
   }
 }
@@ -205,8 +250,19 @@ function sayItems(items) {
     const it = items[i];
     // Unary minus at start or after an operator: "negative"
     if (it.n === "op" && it.v === "-" && (i === 0 || (items[i - 1].n === "op" && items[i - 1].v !== "!"))) { words.push("negative"); continue; }
-    // implicit multiplication between a number and a variable reads naturally ("2 x"); keep as is
-    words.push(say(it));
+    const nextIt = items[i + 1];
+    // Mixed number: 2\frac{1}{2} -> "2 and 1 half"
+    if (it.n === "num" && /^\d+$/.test(it.v) && nextIt && nextIt.n === "frac" && intOf(nextIt.a) !== null && intOf(nextIt.b) !== null) {
+      words.push(it.v + " and"); continue;
+    }
+    let w = say(it);
+    // Close roots and simple powers when more follows, so sqrt(x)+1 never sounds like sqrt(x+1).
+    if (nextIt) {
+      if (it.n === "sqrt" && isSimple(it.a)) w += ", end root";
+      else if (it.n === "pow" && isSimple(it.exp) && intOf(it.exp) === null) w += ", end power";
+      else if (it.n === "pow" && isSimple(it.exp) && !ORD[intOf(it.exp)] && intOf(it.exp) !== null) w += ", end power";
+    }
+    words.push(w);
   }
   return words.filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
 }

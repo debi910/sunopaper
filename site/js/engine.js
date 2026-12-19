@@ -101,7 +101,7 @@ export function score(paper, attempt) {
     return { number: q.number, result: q.type === "TEXT" ? "not auto-marked" : ok === null ? "skipped" : ok ? "correct" : "wrong", points: round2(pts) };
   });
   const max = paper.questions.filter(q => q.type !== "TEXT").reduce((s, q) => s + q.marks, 0);
-  return { total: round2(total), max, correct, wrong, skipped, unmarked, perQuestion };
+  return { total: round2(total), max: round2(max), correct, wrong, skipped, unmarked, perQuestion };
 }
 
 function round2(n) { return Math.round(n * 100) / 100; }

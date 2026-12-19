@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Practice exam · SunoPaper</title>
-<meta name="description" content="A practice computer-based exam that works with a screen reader, a keyboard, or the built-in voice.">
+<meta name="description" content="A practice computer-based exam built for a screen reader, a keyboard, or the built-in voice.">
 <link rel="stylesheet" href="css/style.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -13,7 +13,7 @@
 <a class="skip" href="#main">Skip to the question</a>
 <div id="lightsout" aria-hidden="true"></div>
 <button id="lightsout-exit" type="button">Turn the screen back on</button>
-<p id="lightsout-caption" aria-hidden="true">Lights out. Listen and use the keyboard. Press <span class="kbd">H</span> for help.</p>
+<div id="lightsout-caption" aria-hidden="true"><p class="cap-hint">Lights out. Listen and use the keyboard. <span class="kbd">H</span> help, <span class="kbd">L</span> lights on.</p><p id="caption-text"></p></div>
 
 <header class="site">
   <a class="brand" href="./"><span class="stamp">सुनो</span>SunoPaper</a>
@@ -50,8 +50,8 @@
         <div class="field">
           <label for="opt-maths">How maths is presented</label>
           <select id="opt-maths">
-            <option value="mathml">As maths (MathML), for screen readers that read maths</option>
-            <option value="words">As plain words, for screen readers that do not</option>
+            <option value="words">Read maths as plain words (for any screen reader)</option>
+            <option value="mathml">Give my screen reader real maths (MathML), I use MathCAT, JAWS or VoiceOver</option>
           </select>
         </div>
         <div class="field">
@@ -80,10 +80,11 @@
     <h2>Keys in listen mode</h2>
     <ul id="keys-help">
       <li><span class="kbd">R</span> read the question again, <span class="kbd">O</span> read the options</li>
-      <li><span class="kbd">1</span> to <span class="kbd">4</span> or <span class="kbd">A</span> to <span class="kbd">D</span> choose an option</li>
-      <li><span class="kbd">N</span> next question, <span class="kbd">P</span> previous, <span class="kbd">G</span> then a number to go to a question</li>
-      <li><span class="kbd">M</span> mark for review, <span class="kbd">X</span> clear the answer</li>
-      <li><span class="kbd">T</span> time left, <span class="kbd">S</span> summary of all questions</li>
+      <li><span class="kbd">1</span> to <span class="kbd">4</span> or <span class="kbd">A</span> to <span class="kbd">D</span> choose an option, then <span class="kbd">Enter</span> to save it and go on</li>
+      <li>Number questions: type the number, then <span class="kbd">Enter</span></li>
+      <li><span class="kbd">N</span> next question, <span class="kbd">P</span> previous, <span class="kbd">G</span> then a number and <span class="kbd">Enter</span> to go to a question</li>
+      <li><span class="kbd">M</span> mark for review, <span class="kbd">X</span> clear the response</li>
+      <li><span class="kbd">T</span> time left, <span class="kbd">S</span> summary, <span class="kbd">U</span> submit</li>
       <li><span class="kbd">L</span> lights on or off, <span class="kbd">Esc</span> stop speaking, <span class="kbd">H</span> this help</li>
     </ul>
     <p class="hint">With a screen reader, use the buttons and headings as normal. Every question is a level 1 heading, and the question list is a navigation landmark.</p>
@@ -91,6 +92,7 @@
 
   <!-- Exam screen -->
   <section id="exam" hidden aria-label="Exam">
+    <p id="storage-note" class="hint" hidden>This browser is not letting the page save, so your answers will be lost if you close or reload it.</p>
     <div class="examhead">
       <p class="qmeta" id="paper-title"></p>
       <div class="row">
@@ -107,10 +109,12 @@
         <form id="answer-form" autocomplete="off"></form>
         <div class="actions">
           <button type="button" id="save-next" class="stamp">Save and next</button>
+          <button type="button" id="save-mark" class="secondary">Save and mark for review</button>
           <button type="button" id="mark-next" class="secondary">Mark for review and next</button>
-          <button type="button" id="clear" class="secondary">Clear answer</button>
+          <button type="button" id="clear" class="secondary">Clear response</button>
           <button type="button" id="prev" class="secondary">Previous</button>
         </div>
+        <p class="hint" id="save-hint">As in the real exam, a choice only counts after you press Save. Moving away without saving drops it.</p>
         <p class="announce" id="announce" role="status" aria-live="polite" aria-atomic="true"></p>
       </div>
       <nav class="palette" aria-labelledby="pal-h">
@@ -138,7 +142,8 @@
     <h2>Your practice report</h2>
     <div id="res-report"></div>
     <div class="row">
-      <button type="button" id="again" class="stamp">Try this paper again</button>
+      <button type="button" id="retry-wrong" class="stamp">Practise only the ones I got wrong or skipped</button>
+      <button type="button" id="again" class="secondary">Try the whole paper again</button>
       <a class="button secondary" href="./">Choose another paper</a>
     </div>
   </section>

@@ -81,7 +81,7 @@ textarea { width: 100%; min-height: 8rem; }
 /* --- Exam layout --- */
 .exam { display: grid; grid-template-columns: minmax(0, 1fr) 19rem; gap: 1.5rem; align-items: start; }
 @media (max-width: 860px) { .exam { grid-template-columns: 1fr; } }
-.examhead { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; border-bottom: 2px dashed var(--rule); padding-bottom: .6rem; }
+.examhead { position: sticky; top: 0; z-index: 5; background: var(--paper); padding-top: .4rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; border-bottom: 2px dashed var(--rule); padding-bottom: .6rem; }
 .timer { font-variant-numeric: tabular-nums; font-size: 1.4rem; font-weight: 800; border: 2px solid var(--ink); border-radius: 8px; padding: .2rem .7rem; }
 .timer.low { border-color: var(--bad); color: var(--bad); }
 .qmeta { color: var(--ink-2); font-weight: 600; }
@@ -121,7 +121,10 @@ dialog::backdrop { background: rgba(10, 14, 30, .6); }
 html.lights-out #lightsout { display: block; }
 #lightsout-exit { position: fixed; z-index: 51; top: .6rem; right: .6rem; display: none; background: #000; color: #fff; border-color: #fff; }
 html.lights-out #lightsout-exit { display: inline-block; }
-#lightsout-caption { position: fixed; z-index: 51; left: 50%; bottom: 1.2rem; transform: translateX(-50%); color: #e5e7eb; display: none; font-size: 1.05rem; max-width: 90vw; text-align: center; }
+#lightsout-caption { position: fixed; z-index: 51; left: 50%; bottom: 1.2rem; transform: translateX(-50%); color: #e5e7eb; display: none; font-size: 1.05rem; width: min(52rem, 92vw); text-align: center; }
+#lightsout-caption .cap-hint { color: #9ca3af; margin: 0 0 .4rem; }
+#lightsout-caption .kbd { border-color: #9ca3af; }
+#caption-text { font-size: 1.35rem; line-height: 1.5; color: #fff; margin: 0; max-height: 40vh; overflow: hidden; }
 html.lights-out #lightsout-caption { display: block; }
 
 /* Checker */
@@ -142,3 +145,9 @@ select, input, textarea { max-width: 100%; }
 select { width: 100%; }
 .field { min-width: 0; }
 code { overflow-wrap: anywhere; }
+.palette li button[data-s="answered and marked for review"] { border-style: double; border-width: 5px; background: color-mix(in srgb, var(--review) 12%, var(--paper)); }
+.option:has(input:checked) .key::after { content: " (chosen)"; font-weight: 600; font-size: .85em; }
+@media (max-width: 860px) { .palette { position: static; } }
+.fixer { margin-top: .5rem; padding: .6rem; border: 2px dashed var(--rule); border-radius: 8px; }
+.fixer textarea { width: 100%; display: block; margin: .3rem 0; }
+.finding > button { margin-top: .4rem; }

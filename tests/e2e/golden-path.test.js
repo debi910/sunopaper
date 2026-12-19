@@ -71,10 +71,10 @@ test("listen mode with lights out: the page speaks, and keys answer and move", a
   assert.match(first, /Question 1 of 8\..*marked price.*Options\. 1, A: 140 rupees/);
 
   await page.keyboard.press("3");
-  assert.match(await page.evaluate(() => window.__spoken.at(-1)), /Saved: option C, 150 rupees/);
-  await page.keyboard.press("n");
+  assert.match(await page.evaluate(() => window.__spoken.at(-1)), /option C, 150 rupees\. Chosen\. Press Enter to save/, "choosing does not save, as in the real exam");
+  await page.keyboard.press("Enter");
   const q2 = await page.evaluate(() => window.__spoken.at(-1));
-  assert.match(q2, /Question 2 of 8/);
+  assert.match(q2, /^Saved: option C, 150 rupees\..*Question 2 of 8/);
   assert.match(q2, /3 quarters times 8 ninths/, "maths is spoken in words");
   await page.keyboard.press("m");
   await page.keyboard.press("s");
@@ -137,5 +137,43 @@ test("no axe violations on the home page, start screen and a maths question; not
   await page.click("#start-btn");
   await page.click("#save-next");
   assert.deepEqual(await axeViolations(page), [], "maths question");
+  await page.close();
+});
+
+test("teacher can fix every blocker by hand from the report, reaching zero blockers", async () => {
+  const page = await env.browser.newPage();
+  await page.goto(env.base + "/check.html");
+  await page.click("#load-messy");
+  await page.click("#fix-btn");
+  const words = {
+    "Describe this picture": "Triangle with angles 60 degrees and 75 degrees; angle x is the third angle.",
+    "Type this maths": "2x - 7 = 7",
+  };
+  for (let guard = 0; guard < 6; guard++) {
+    const blocker = page.locator(".finding[data-sev=blocker]").first();
+    if (!(await blocker.count())) break;
+    const btn = blocker.locator("button").first();
+    const label = (await btn.textContent()).trim();
+    await btn.click();
+    const box = blocker.locator(".fixer textarea");
+    assert.ok(await box.evaluate((el) => el === document.activeElement), "editor gets focus");
+    if (words[label]) await box.fill(words[label]);
+    else await box.fill("The value of x in the region described in the question is:");
+    await blocker.locator(".fixer button").click();
+  }
+  assert.match(await page.locator("#summary").textContent(), /0 blockers/);
+  assert.match(await page.locator("#src").inputValue(), /Diagram: Triangle with angles/);
+  assert.deepEqual(await axeViolations(page), []);
+  await page.close();
+});
+
+test("a Word file with equations raises a blocker instead of silently losing them", async () => {
+  const page = await env.browser.newPage();
+  await page.goto(env.base + "/check.html");
+  await page.setInputFiles("#file", new URL("../fixtures/word-equations.docx", import.meta.url).pathname);
+  await page.waitForSelector(".finding");
+  const first = await page.locator(".finding").first().textContent();
+  assert.match(first, /Equation made with Word's equation tool: 2 equations/);
+  assert.match(await page.locator("#src").inputValue(), /Q \[NUM\] \[1\]/);
   await page.close();
 });

@@ -7,7 +7,8 @@ export function normalizeForSpeech(text) {
   return speakText(String(text))
     .replace(/₹\s?([\d,]+(?:\.\d+)?)/g, (_, n) => n.replace(/,/g, "") + " rupees")
     .replace(/\bkm\b/g, "kilometres").replace(/\bcm\b/g, "centimetres")
-    .replace(/(\d),(\d{3})/g, "$1$2");
+    .replace(/(\d)(?:,(?=\d{2,3}\b|\d{2},))/g, "$1")
+    .replace(/\s+([?.!,])/g, "$1").replace(/([?.!])\./g, "$1");
 }
 
 export class Voice {
@@ -35,10 +36,13 @@ export class Voice {
   setLang(lang) { this.lang = lang || "en-IN"; if (this.supported) this.voice = this.pickVoice(); }
   stop() { if (this.supported) window.speechSynthesis.cancel(); }
   say(text, { interrupt = true } = {}) {
-    if (!this.enabled || !this.supported || !text) return;
+    if (!this.enabled || !text) return;
+    const spoken = normalizeForSpeech(text);
+    this.onSay?.(spoken); // on-screen captions, for people who cannot hear the voice
+    if (!this.supported) return;
     if (interrupt) window.speechSynthesis.cancel();
     // Speak in sentence-sized pieces: some browsers stop long utterances part-way.
-    for (const piece of chunk(normalizeForSpeech(text))) {
+    for (const piece of chunk(spoken)) {
       const u = new SpeechSynthesisUtterance(piece);
       u.rate = this.rate;
       u.lang = this.lang;

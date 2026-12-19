@@ -17,7 +17,7 @@
 //   Diagram: description    (text description of a figure, written by a teacher)
 
 export function parsePaper(src) {
-  const lines = String(src).replace(/\r\n?/g, "\n").split("\n");
+  const lines = String(src).replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").split("\n");
   const paper = {
     title: "Untitled paper", minutes: 30, negative: 0, language: "en-IN",
     instructions: [], questions: [], errors: [],
@@ -31,7 +31,13 @@ export function parsePaper(src) {
     delete q.textLines;
     if (q.type === "MCQ") {
       if (q.options.length < 2) paper.errors.push(`Question ${q.number}: an MCQ needs at least 2 options.`);
-      if (!q.options.some(o => o.correct)) paper.errors.push(`Question ${q.number}: no option is marked correct with *.`);
+      const nCorrect = q.options.filter(o => o.correct).length;
+      if (!nCorrect) paper.errors.push(`Question ${q.number}: no option is marked correct with *.`);
+      if (nCorrect > 1) paper.errors.push(`Question ${q.number}: more than one option is marked correct. Mark exactly one with *.`);
+      const keys = q.options.map(o => o.key);
+      const dup = keys.find((k, i) => keys.indexOf(k) !== i);
+      if (dup) paper.errors.push(`Question ${q.number}: option ${dup} appears twice.`);
+      if (!dup && keys.join("") !== "ABCDEFGH".slice(0, keys.length)) paper.errors.push(`Question ${q.number}: options should be lettered A, B, C... in order (found ${keys.join(", ")}).`);
     }
     if (q.type === "NUM" && q.answer == null) paper.errors.push(`Question ${q.number}: a NUM question needs an "Answer:" line.`);
     if (!q.text) paper.errors.push(`Question ${q.number}: the question text is empty.`);
@@ -53,8 +59,8 @@ export function parsePaper(src) {
         else paper.errors.push(`Line ${lineNo}: Minutes must be a positive number.`);
       } else if (key === "negative") {
         const n = Number(val);
-        if (Number.isFinite(n) && n >= 0) paper.negative = n;
-        else paper.errors.push(`Line ${lineNo}: Negative must be zero or a positive number.`);
+        if (Number.isFinite(n) && n >= 0 && n <= 1) paper.negative = n;
+        else paper.errors.push(`Line ${lineNo}: Negative must be a fraction of the marks between 0 and 1 (for example 0.25).`);
       } else if (key === "language") paper.language = val || "en-IN";
       else if (key === "instructions") paper.instructions.push(val);
       continue;
@@ -73,8 +79,10 @@ export function parsePaper(src) {
       if (line.trim()) paper.errors.push(`Line ${lineNo}: text before the first question is ignored ("${line.trim().slice(0, 40)}").`);
       continue;
     }
-    const opt = line.match(/^([A-H])[).]\s+(.*?)(\s+\*)?\s*$/);
-    if (opt && q.type === "MCQ") {
+    const opt = line.match(/^\(?([A-Ha-h])[).]\s+(.*?)(\s+\*)?\s*$/);
+    const hasText = q.textLines.some(l => l.trim());
+    if (opt && q.type === "MCQ" && hasText && !(opt[0].match(/^[A-H]\.\s+[A-Z]\.\s/) && !q.options.length)) {
+      opt[1] = opt[1].toUpperCase();
       q.options.push({ key: opt[1], text: opt[2], correct: Boolean(opt[3]) });
       continue;
     }

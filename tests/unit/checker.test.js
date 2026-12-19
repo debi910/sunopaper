@@ -34,3 +34,22 @@ test("auto-fix never writes picture descriptions, and makes the paper parse", ()
 test("known acronyms are not flagged as shouting", () => {
   assert.deepEqual(rulesOf("Q [MCQ] [1]\nWhen was the RBI set up?\nA) 1935 *\nB) 1947"), []);
 });
+
+test("auto-fix leaves names, labels, existing maths and 24/7 alone (audit regressions)", () => {
+  const same = ["B. R. Ambedkar chaired the drafting committee.", "A. P. J. Abdul Kalam was President.", "In triangle ABC, find AB.", "Already $x^2 + \\pi r^2$ here", "Shops open 24/7.", "Find x^(n+1)."];
+  for (const t of same) assert.equal(autoFix(t), t);
+  assert.equal(autoFix("Area of a circle is πr²."), "Area of a circle is $\\pi r^2$.");
+  assert.equal(autoFix("A) 30°"), "A) $30^\\circ$");
+  assert.equal(autoFix("Which is NOT true?"), "Which is not true?");
+  assert.equal(autoFix("(a) Delhi (b) Mumbai (c) Chennai"), "A) Delhi\nB) Mumbai\nC) Chennai");
+});
+
+test("checker avoids the false alarms the audit found", () => {
+  assert.deepEqual(rulesOf("Article 21 protects the right to privacy."), []);
+  assert.deepEqual(rulesOf("In triangle ABC, find the length of AB."), []);
+  assert.deepEqual(rulesOf("Banks now run 24/7."), []);
+  assert.deepEqual(rulesOf("B. R. Ambedkar chaired the committee."), []);
+  assert.ok(rulesOf("Use the graph on the right.").includes("sensory-instruction"));
+  assert.ok(rulesOf("Refer to Fig. 3 and answer.").includes("figure-reference"));
+  assert.ok(rulesOf("![image1](a.png)").includes("image-no-description"));
+});
