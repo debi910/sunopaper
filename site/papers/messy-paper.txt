@@ -1,0 +1,39 @@
+Title: Class 10 Mathematics, unit test (as typed by a busy teacher)
+Minutes: 20
+
+Q [MCQ] [1]
+Find the value of 5² + 3³.
+A) 34    B) 52 *    C) 25    D) 43
+
+Q [MCQ] [1]
+Which of the following is NOT a rational number?
+A) 3/4
+B) √2 *
+C) 0.5
+D) -7
+
+Q [NUM] [2]
+Fill in the blank: 12 × 4 ÷ 3 = ______
+Answer: 16
+
+Q [MCQ] [2]
+In the figure given below, find angle x.
+![](triangle.png)
+A) 30°
+B) 45° *
+C) 60°
+D) 90°
+
+Q [MCQ] [1]
+The value of x in the shaded region of the graph on the right is:
+A) 2
+B) 4 *
+C) 6
+D) 8
+
+Q [NUM] [2]
+Solve: ![equation](eq1.png)
+Answer: 7
+
+| 2 | 4 | 6 |
+| 3 | 6 | 9 |

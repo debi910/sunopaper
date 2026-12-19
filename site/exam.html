@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice exam · SunoPaper</title>
+<meta name="description" content="A practice computer-based exam that works with a screen reader, a keyboard, or the built-in voice.">
+<link rel="stylesheet" href="css/style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the question</a>
+<div id="lightsout" aria-hidden="true"></div>
+<button id="lightsout-exit" type="button">Turn the screen back on</button>
+<p id="lightsout-caption" aria-hidden="true">Lights out. Listen and use the keyboard. Press <span class="kbd">H</span> for help.</p>
+
+<header class="site">
+  <a class="brand" href="./"><span class="stamp">सुनो</span>SunoPaper</a>
+  <nav class="site" aria-label="Site"><a href="./">Home</a><a href="check.html">Check a paper</a></nav>
+</header>
+
+<main id="main" tabindex="-1">
+  <!-- Start screen -->
+  <section id="start" aria-labelledby="start-h">
+    <h1 id="start-h">Practice exam</h1>
+    <p class="lede" id="paper-title-start">Loading the paper…</p>
+    <div id="paper-errors" role="alert"></div>
+    <div id="instructions"></div>
+
+    <form id="setup">
+      <fieldset>
+        <legend>How do you want to take it?</legend>
+        <div class="field">
+          <label><input type="checkbox" id="opt-listen"> Listen mode: the page speaks for itself</label>
+          <span class="hint">Use this if you are not running a screen reader. It uses the voices already on your device and works offline. Leave it off if NVDA, JAWS, Narrator, VoiceOver or TalkBack is on.</span>
+        </div>
+        <div class="field">
+          <label><input type="checkbox" id="opt-lights"> Lights out: black out the screen</label>
+          <span class="hint">For sighted people who want to feel what it is like. Turns on listen mode too.</span>
+        </div>
+        <div class="field">
+          <label for="opt-extra">Compensatory time</label>
+          <select id="opt-extra">
+            <option value="0">None</option>
+            <option value="20" selected>20 minutes per hour (as in Indian exam guidelines)</option>
+            <option value="30">30 minutes per hour</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="opt-maths">How maths is presented</label>
+          <select id="opt-maths">
+            <option value="mathml">As maths (MathML), for screen readers that read maths</option>
+            <option value="words">As plain words, for screen readers that do not</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="opt-rate">Voice speed for listen mode</label>
+          <select id="opt-rate">
+            <option value="0.8">Slower</option>
+            <option value="1" selected>Normal</option>
+            <option value="1.25">Faster</option>
+            <option value="1.6">Much faster</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="opt-size">Text size</label>
+          <select id="opt-size"><option value="">Normal</option><option value="large">Large</option><option value="xlarge">Extra large</option></select>
+        </div>
+        <div class="field">
+          <label for="opt-theme">Colours</label>
+          <select id="opt-theme"><option value="">Follow my device</option><option value="light">Light (paper)</option><option value="dark">Dark</option></select>
+        </div>
+      </fieldset>
+      <div class="row">
+        <button type="submit" class="stamp" id="start-btn">Start the exam</button>
+        <span id="resume-wrap" hidden><button type="button" class="secondary" id="resume-btn">Resume my saved attempt</button></span>
+      </div>
+    </form>
+    <h2>Keys in listen mode</h2>
+    <ul id="keys-help">
+      <li><span class="kbd">R</span> read the question again, <span class="kbd">O</span> read the options</li>
+      <li><span class="kbd">1</span> to <span class="kbd">4</span> or <span class="kbd">A</span> to <span class="kbd">D</span> choose an option</li>
+      <li><span class="kbd">N</span> next question, <span class="kbd">P</span> previous, <span class="kbd">G</span> then a number to go to a question</li>
+      <li><span class="kbd">M</span> mark for review, <span class="kbd">X</span> clear the answer</li>
+      <li><span class="kbd">T</span> time left, <span class="kbd">S</span> summary of all questions</li>
+      <li><span class="kbd">L</span> lights on or off, <span class="kbd">Esc</span> stop speaking, <span class="kbd">H</span> this help</li>
+    </ul>
+    <p class="hint">With a screen reader, use the buttons and headings as normal. Every question is a level 1 heading, and the question list is a navigation landmark.</p>
+  </section>
+
+  <!-- Exam screen -->
+  <section id="exam" hidden aria-label="Exam">
+    <div class="examhead">
+      <p class="qmeta" id="paper-title"></p>
+      <div class="row">
+        <span class="timer" id="timer" role="timer" aria-live="off" aria-atomic="true">--:--</span>
+        <button type="button" class="secondary" id="time-btn">Time left</button>
+      </div>
+    </div>
+    <div class="exam">
+      <div>
+        <h1 id="q-heading" tabindex="-1">Question</h1>
+        <p class="qmeta" id="q-meta"></p>
+        <div class="qtext" id="q-text"></div>
+        <div id="q-diagrams"></div>
+        <form id="answer-form" autocomplete="off"></form>
+        <div class="actions">
+          <button type="button" id="save-next" class="stamp">Save and next</button>
+          <button type="button" id="mark-next" class="secondary">Mark for review and next</button>
+          <button type="button" id="clear" class="secondary">Clear answer</button>
+          <button type="button" id="prev" class="secondary">Previous</button>
+        </div>
+        <p class="announce" id="announce" role="status" aria-live="polite" aria-atomic="true"></p>
+      </div>
+      <nav class="palette" aria-labelledby="pal-h">
+        <h2 id="pal-h">All questions</h2>
+        <p class="counts" id="counts"></p>
+        <ol id="palette"></ol>
+        <ul class="legend" aria-label="What the marks mean">
+          <li><span aria-hidden="true">●</span> answered</li>
+          <li><span aria-hidden="true">○</span> seen, not answered</li>
+          <li><span aria-hidden="true">◆</span> marked for review</li>
+          <li><span aria-hidden="true">·</span> not visited</li>
+        </ul>
+        <p><button type="button" id="submit-btn">Submit the exam</button></p>
+      </nav>
+    </div>
+  </section>
+
+  <!-- Results -->
+  <section id="results" hidden aria-labelledby="res-h">
+    <h1 id="res-h" tabindex="-1">Your result</h1>
+    <p class="score" id="res-score"></p>
+    <p id="res-summary"></p>
+    <h2>Question by question</h2>
+    <div id="res-list"></div>
+    <h2>Your practice report</h2>
+    <div id="res-report"></div>
+    <div class="row">
+      <button type="button" id="again" class="stamp">Try this paper again</button>
+      <a class="button secondary" href="./">Choose another paper</a>
+    </div>
+  </section>
+</main>
+
+<dialog id="confirm" aria-labelledby="confirm-h">
+  <h2 id="confirm-h">Submit the exam?</h2>
+  <p id="confirm-body"></p>
+  <div class="row">
+    <button type="button" id="confirm-no" class="secondary">Go back to the questions</button>
+    <button type="button" id="confirm-yes" class="stamp">Submit now</button>
+  </div>
+</dialog>
+
+<footer class="site"><p>Practice only. Not a secure exam system. All sample questions are original and synthetic.</p></footer>
+<script type="module" src="js/exam.js"></script>
+</body>
+</html>

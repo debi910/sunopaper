@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SunoPaper: rehearse a screen-reader exam before exam day</title>
+<meta name="description" content="A free, offline practice exam for blind and low-vision candidates, and a checker that shows teachers which parts of a question paper break when read aloud.">
+<link rel="stylesheet" href="css/style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <a class="brand" href="./"><span class="stamp">सुनो</span>SunoPaper</a>
+  <nav class="site" aria-label="Site"><a href="exam.html?paper=aptitude-1">Practice exam</a><a href="check.html">Check a paper</a></nav>
+</header>
+<main id="main" tabindex="-1">
+  <h1>Rehearse a screen-reader exam before exam day.</h1>
+  <p class="lede">Blind candidates in India are starting to win the right to sit exams with a screen reader instead of a scribe. But there is nowhere to practise the exam screen, and most question papers were never written to be heard. SunoPaper is a free practice exam that works with NVDA, JAWS, Narrator, VoiceOver and TalkBack, plus a checker that shows a teacher exactly what in their paper will break when it is read aloud.</p>
+
+  <div class="card" style="border-color: var(--stamp)">
+    <h2 style="margin-top:0">Try it in 30 seconds, with the screen off</h2>
+    <p>Lights-out mode blacks out your screen and the page talks to you. Answer three questions using only your ears and the keyboard: press <span class="kbd">1</span> to <span class="kbd">4</span> to answer, <span class="kbd">N</span> for next, <span class="kbd">R</span> to repeat, <span class="kbd">L</span> to turn the lights back on.</p>
+    <p class="row"><a class="button stamp" href="exam.html?paper=aptitude-1&amp;lights=1&amp;listen=1&amp;autostart=1">Start with the lights out</a>
+    <span class="hint">Needs sound. Uses your device's own voices; nothing is sent anywhere.</span></p>
+  </div>
+
+  <div class="cards">
+    <section class="card" aria-labelledby="c1">
+      <h2 id="c1">For candidates: practice exams</h2>
+      <p>The same layout as Indian computer-based tests: question list, mark for review, save and next, a timer with compensatory time, negative marking. Maths can be read as MathML or as plain words.</p>
+      <ul>
+        <li><a href="exam.html?paper=aptitude-1">Quantitative aptitude, set 1</a> (8 questions, maths)</li>
+        <li><a href="exam.html?paper=law-basics-1">Business law basics, set 1</a> (6 questions, one written answer)</li>
+      </ul>
+    </section>
+    <section class="card" aria-labelledby="c2">
+      <h2 id="c2">For teachers: check a paper</h2>
+      <p>Paste a question paper or open a Word file. SunoPaper lists every part that a screen reader will misread or skip: pictures with no description, maths typed as symbols, CAPITALS, underscore blanks, “the figure below”, “the shaded part”. Fix it, then send it out as a practice exam.</p>
+      <p><a class="button" href="check.html">Check a question paper</a></p>
+    </section>
+  </div>
+
+  <h2>Why this exists</h2>
+  <ul>
+    <li>In a survey of visually impaired candidates who sat Indian computer-based tests, 58.6% rated the exam interface 2 out of 5 or worse, and only 27.3% of those who used a scribe said the scribe helped their performance (<a href="https://pdfs.semanticscholar.org/85f3/a6160d8114c361752208fe8e597d8a83b83e.pdf">Patel, Karkare and Raheja, IIT Kanpur, 2021</a>).</li>
+    <li>Blind candidates say there are “no official mock computer-based exams” and that maths needs MathML (<a href="https://www.mail-archive.com/accessindia@accessindia.org.in/msg149181.html">AccessIndia list, December 2025</a>).</li>
+    <li>UPSC told the Supreme Court that “the proper infrastructure is not yet available” for screen-reader exams, naming accessible question formatting among the open problems (<a href="https://www.verdictum.in/court-updates/supreme-court/upsc-tells-supreme-court-that-it-will-introduce-screen-reader-software-for-visually-impaired-candidates-in-exams-1596412">Verdictum, 31 October 2025</a>).</li>
+    <li>On 17 December 2026 the Kerala High Court ordered that a blind student may sit his Company Secretary exam with the NVDA screen reader instead of a scribe (<a href="https://lawtrend.in/visually-impaired-student-can-take-cs-exam-using-screen-reading-software-instead-of-scribe-kerala-high-court">LawTrend</a>).</li>
+  </ul>
+
+  <h2>Where it stops</h2>
+  <ul>
+    <li>Practice and classroom tests only. It is not a secure exam system and does no proctoring.</li>
+    <li>It never invents a description for a picture. It flags the picture so a teacher can write one.</li>
+    <li>Written answers are not marked automatically.</li>
+    <li>No accounts and no personal data. Everything stays in your browser. All sample questions are original.</li>
+    <li>Tested by the team with screen readers and keyboard only; not yet tested with blind candidates. See the test results in the project's README.</li>
+  </ul>
+</main>
+<footer class="site"><p>SunoPaper is open source (MIT). Maths rendering by Temml (MIT), Word import by mammoth.js (BSD-2-Clause).</p></footer>
+<script>if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});</script>
+</body>
+</html>

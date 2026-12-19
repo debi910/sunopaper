@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check a question paper · SunoPaper</title>
+<meta name="description" content="Find the parts of a question paper that a screen reader will misread or skip, fix them, and turn the paper into an accessible practice exam.">
+<link rel="stylesheet" href="css/style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <a class="brand" href="./"><span class="stamp">सुनो</span>SunoPaper</a>
+  <nav class="site" aria-label="Site"><a href="./">Home</a><a href="exam.html?paper=aptitude-1">Practice exam</a></nav>
+</header>
+<main id="main" tabindex="-1">
+  <h1>Check a question paper</h1>
+  <p class="lede">Paste a paper or open a Word file. You get a list of everything a screen reader will misread or skip, why it matters, and how to fix it. Nothing leaves your browser.</p>
+
+  <div class="split">
+    <section aria-labelledby="in-h">
+      <h2 id="in-h">Your paper</h2>
+      <div class="row">
+        <button type="button" class="secondary" id="load-messy">Load a messy sample paper</button>
+        <label class="button secondary" for="file">Open a Word or text file</label>
+        <input type="file" id="file" class="sr-only" accept=".docx,.txt,.md">
+      </div>
+      <div class="field" style="max-width:none">
+        <label for="src">Paper text</label>
+        <span class="hint" id="src-hint">Start each question with a line like <code>Q [MCQ] [2]</code>. Put each option on its own line (<code>A) …</code>) and mark the correct one with <code>*</code>. Write maths between dollar signs, like <code>$x^2$</code>. Describe any picture on a line starting <code>Diagram:</code>.</span>
+        <textarea id="src" rows="18" spellcheck="false" aria-describedby="src-hint"></textarea>
+      </div>
+      <div class="row">
+        <button type="button" class="stamp" id="check-btn">Check this paper</button>
+        <button type="button" class="secondary" id="fix-btn">Apply safe automatic fixes</button>
+      </div>
+      <p class="hint">Automatic fixes only change symbols, capitals, blanks and options squeezed onto one line. They never write a description for a picture: only a person who can see it should do that.</p>
+    </section>
+
+    <section aria-labelledby="out-h">
+      <h2 id="out-h" tabindex="-1">Report</h2>
+      <p id="summary" role="status" aria-live="polite">Paste or open a paper, then choose “Check this paper”.</p>
+      <div id="findings"></div>
+      <div id="exam-ready" hidden>
+        <h2>Use it as a practice exam</h2>
+        <p id="parse-status"></p>
+        <p><button type="button" id="try-btn" class="stamp">Open as a practice exam</button></p>
+      </div>
+    </section>
+  </div>
+
+  <h2>What each check is based on</h2>
+  <div id="rules"></div>
+</main>
+<footer class="site"><p>Every check is a fixed rule written in code. No AI reads your paper. Word import by mammoth.js (BSD-2-Clause).</p></footer>
+<script src="vendor/mammoth.browser.min.js"></script>
+<script type="module" src="js/check.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "name": "sunopaper",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Rehearse a screen-reader exam before exam day.",
+  "scripts": {
+    "test": "node --test tests/unit/",
+    "test:e2e": "node --test tests/e2e/",
+    "eval": "node eval/run.js",
+    "serve": "node tests/serve.js"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "axe-core": "^4.14.1",
+    "mammoth": "^1.13.1",
+    "playwright-core": "^1.66.1",
+    "temml": "^0.14.1"
+  }
+}

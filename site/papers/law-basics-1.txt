@@ -1,0 +1,49 @@
+Title: Business law basics, practice set 1
+Minutes: 10
+Negative: 0.25
+Language: en-IN
+Instructions: 6 questions on general principles of contract law. All questions are original practice questions, not taken from any real exam.
+
+Q [MCQ] [1]
+An agreement enforceable by law is called:
+A) A promise
+B) A contract *
+C) An offer
+D) A proposal
+Explanation: An agreement that the law will enforce is a contract.
+
+Q [MCQ] [1]
+Which of these is usually needed for a valid contract?
+A) A written document in every case
+B) Free consent of the parties *
+C) A witness signature
+D) A stamp paper of any value
+Explanation: Free consent is an essential element. Many contracts are valid without writing.
+
+Q [MCQ] [1]
+An offer made to the public at large, such as a reward notice for a lost dog, is called:
+A) A specific offer
+B) A cross offer
+C) A general offer *
+D) A counter offer
+Explanation: A general offer is made to the world at large and can be accepted by anyone who performs the conditions.
+
+Q [MCQ] [1]
+A minor's agreement is generally:
+A) Valid
+B) Voidable at the option of the minor
+C) Void from the beginning *
+D) Valid if a guardian signs it later
+Explanation: Under Indian law an agreement with a minor is void from the beginning.
+
+Q [MCQ] [1]
+Consideration in a contract means:
+A) Kindness shown by one party
+B) Something in return *
+C) The time allowed to think
+D) The court's opinion
+Explanation: Consideration is the price for the promise: something given or promised in return.
+
+Q [TEXT] [2]
+In two or three sentences, explain the difference between a void agreement and a voidable contract.
+Explanation: A void agreement has no legal effect at all. A voidable contract is valid until the party with the option chooses to cancel it, for example because their consent was not free.

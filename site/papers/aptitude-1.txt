@@ -1,0 +1,66 @@
+Title: Quantitative aptitude, practice set 1
+Minutes: 15
+Negative: 0.25
+Language: en-IN
+Instructions: 8 questions. Multiple-choice questions carry negative marking of one quarter of the marks for a wrong answer. Numeric answers have no negative marking.
+Instructions: You can move between questions in any order and mark any question for review.
+
+Q [MCQ] [2]
+A shop sells a notebook for ₹120 after a discount of 20 percent. What was the marked price?
+A) ₹140
+B) ₹144
+C) ₹150 *
+D) ₹160
+Explanation: The selling price is 80 percent of the marked price, so the marked price is 120 divided by 0.8, which is 150.
+
+Q [MCQ] [2]
+What is the value of $\frac{3}{4} \times \frac{8}{9}$?
+A) $\frac{2}{3}$ *
+B) $\frac{11}{13}$
+C) $\frac{24}{13}$
+D) $\frac{3}{2}$
+Explanation: Multiply the numerators and the denominators: 24 over 36, which simplifies to 2 thirds.
+
+Q [NUM] [2]
+If $x^2 = 196$ and $x$ is positive, what is $x$?
+Answer: 14
+Explanation: The square root of 196 is 14.
+
+Q [MCQ] [2]
+Which of these is not a prime number?
+A) 29
+B) 31
+C) 39 *
+D) 41
+Explanation: 39 is 3 times 13, so it is not prime.
+
+Q [MCQ] [2]
+A train covers 300 km in 4 hours. At the same speed, how far does it go in $2\frac{1}{2}$ hours?
+A) 150 km
+B) 175 km
+C) 187.5 km *
+D) 200 km
+Explanation: The speed is 75 km per hour, and 75 times 2.5 is 187.5.
+
+Q [NUM] [2]
+Simplify $\sqrt{81} + 2^3$.
+Answer: 17
+Explanation: The square root of 81 is 9, and 2 cubed is 8. 9 plus 8 is 17.
+
+Q [MCQ] [2]
+Simple interest on ₹5,000 at 8 percent per year for 3 years is:
+A) ₹1,000
+B) ₹1,200 *
+C) ₹1,250
+D) ₹1,500
+Explanation: Simple interest is principal times rate times time divided by 100: 5000 times 8 times 3 over 100 is 1200.
+
+Q [MCQ] [2]
+A right triangle has legs of 6 cm and 8 cm.
+Diagram: A right triangle. The two sides that meet at the right angle are 6 cm and 8 cm long. The third side, opposite the right angle, is unlabelled.
+What is the length of the longest side?
+A) 9 cm
+B) 10 cm *
+C) 12 cm
+D) 14 cm
+Explanation: By Pythagoras, the longest side is the square root of 36 plus 64, which is the square root of 100, so 10 cm.
