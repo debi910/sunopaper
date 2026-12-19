@@ -1,0 +1,157 @@
+# SunoPaper
+
+**Rehearse a screen-reader exam before exam day.** A free, offline practice exam for blind and low-vision candidates that works with NVDA, JAWS, Narrator, VoiceOver and TalkBack, or speaks for itself. It comes with a checker that shows a teacher exactly which parts of a question paper will break when read aloud.
+
+*सुनो (suno) means "listen".*
+
+**Live demo:** https://debi910.github.io/sunopaper/ · no sign-up, no key, works on a phone, works offline after the first visit.
+
+![The practice exam: question 8 of 8 with a diagram description, four options and the question list showing answered, marked and unvisited questions](docs/img/exam-question.png)
+
+## For judges: try it in 30 seconds
+
+1. Open the [lights-out demo](https://debi910.github.io/sunopaper/exam.html?paper=aptitude-1&lights=1&listen=1&autostart=1). Turn your sound on.
+2. The screen goes black and the page reads question 1 aloud. Press **3** to answer, **N** for the next question, **R** to repeat, **S** for a summary, **L** to turn the lights back on.
+3. Then open the [paper checker](https://debi910.github.io/sunopaper/check.html), choose **Load a messy sample paper**, then **Apply safe automatic fixes**, then **Open as a practice exam**.
+
+To run everything locally (Node 22 and Google Chrome):
+
+```
+git clone https://github.com/debi910/sunopaper && cd sunopaper
+npm ci
+npm test            # 26 unit tests
+npm run test:e2e    # 5 browser tests: keyboard-only exam, listen mode, resume, teacher flow, axe + phone width
+npm run eval        # pre-registered evaluations, writes eval/RESULTS.md
+npm run serve       # http://127.0.0.1:8080/
+```
+
+Expected: `# pass 26` and `# pass 5`, and both evaluations print **PASS**.
+
+## The problem
+
+Blind candidates in India are winning the right to sit exams with a screen reader instead of a scribe. On 17 December 2026 the Kerala High Court ordered that a blind law student may write his Company Secretary exam with NVDA ([LawTrend](https://lawtrend.in/visually-impaired-student-can-take-cs-exam-using-screen-reading-software-instead-of-scribe-kerala-high-court)). The All India Bar Examination now offers NVDA or JAWS with an accessible paper ([notice, 17 Nov 2025](https://www.allindiabarexamination.com/img/Notification%20for%20Blind%20&%20Low%20Vision_V_1.1.pdf)). UPSC told the Supreme Court that "the proper infrastructure is not yet available" and named accessible question formatting as an open problem ([Verdictum, 31 Oct 2025](https://www.verdictum.in/court-updates/supreme-court/upsc-tells-supreme-court-that-it-will-introduce-screen-reader-software-for-visually-impaired-candidates-in-exams-1596412)).
+
+But a right is not the same as being ready:
+
+- In a survey of visually impaired candidates in Indian computer-based tests, 58.6% rated the interface 2 out of 5 or worse, and only 27.3% of scribe users said the scribe improved their performance ([Patel, Karkare and Raheja, IIT Kanpur, 2021](https://pdfs.semanticscholar.org/85f3/a6160d8114c361752208fe8e597d8a83b83e.pdf)).
+- Blind candidates point out there are "no official mock computer-based exams", and that maths needs MathML ([AccessIndia list, Dec 2025](https://www.mail-archive.com/accessindia@accessindia.org.in/msg149181.html)).
+- Question papers are full of things a screen reader cannot use: pictures with no description, maths typed as symbols or pasted as images, "the shaded part", blanks made of underscores ([Perkins](https://www.perkins.org/resource/accessibility-of-common-math-worksheet-formats/), [NPR, Apr 2026](https://www.npr.org/2026/04/06/nx-s1-5720191/digital-accessibility-college-education-disability)).
+
+## What it does
+
+**For candidates: a practice exam built to be heard.**
+- The layout of Indian computer-based tests: question list with answered, not answered, marked for review and not visited; Save and next; Mark for review; Clear; Submit with a summary; negative marking; numeric-entry questions.
+- Compensatory time (20 minutes per hour, as in the 2022 Ministry of Social Justice guidelines), with spoken warnings at half time, 10, 5 and 1 minute, never a ticking announcement every second.
+- Maths as real MathML for screen readers that read maths, or as unambiguous plain words ("the fraction with numerator x plus 1 and denominator 2, end fraction") for those that do not.
+- Diagram descriptions written by the teacher, shown and read with the question.
+- **Listen mode** speaks the page with the device's own offline voices, with single-key commands. **Lights-out mode** blacks out the screen so sighted teachers, parents and judges can feel the task.
+- Autosave and resume, so a crashed screen reader or a reload does not lose the attempt.
+- A results review with explanations and a practice report (time spent per question).
+
+**For teachers: a paper checker.**
+- Paste a paper or open a Word file. Twelve fixed rules find what a screen reader will misread or skip. Each finding says why, how to fix it, and which source the rule is based on.
+- Safe automatic fixes convert look-alike maths symbols, fractions and powers to maths, lower-case shouted CAPITALS, turn underscore blanks into the word "blank", and split options squeezed onto one line. They never write a picture description: only a person who can see the picture should.
+- One click turns the checked paper into a practice exam.
+
+![The paper checker report on a messy maths paper: blockers for a picture with no description and an instruction that depends on position, warnings for look-alike maths symbols](docs/img/checker.png)
+
+## Results
+
+From `npm run eval`, pre-registered in [eval/PREREGISTRATION.md](eval/PREREGISTRATION.md) before the test sets were written. Full output in [eval/RESULTS.md](eval/RESULTS.md).
+
+| Test | SunoPaper | Simple baseline |
+|---|---|---|
+| E1. Problems in 24 paper fragments found by the checker | **96%** (23/24, 95% CI 80–99%) | axe-core, a standard web accessibility checker: 17% (4/24) |
+| E1. Clean fragments wrongly flagged | 0/16 | 0/16 |
+| E2. Pairs of easily confused maths expressions that sound different when read aloud | **100%** (30/30, 95% CI 89–100%) | Plain-text reading: 27% (8/30) |
+
+The one miss in E1 is an instruction that depends on bold text ("Choose the word in bold"). It is reported, not tuned away.
+
+## Where it stops
+
+- Practice and classroom tests only. It is **not** a secure exam system and does no proctoring.
+- It never invents a description for a picture.
+- Written answers are not marked automatically.
+- No accounts, no server, no personal data. Papers and attempts stay in the browser's local storage.
+- **Not yet tested with blind candidates.** The team tested with screen readers, keyboard only and listen mode (see below). Our test sets are synthetic and written by us.
+
+## Real, test-mode, synthetic
+
+| Part | Status |
+|---|---|
+| Exam engine, timer, scoring, negative marking, palette | REAL (runs in the browser) |
+| MathML rendering (Temml) and maths-to-words | REAL |
+| Listen mode voices | REAL (the device's own speech synthesis) |
+| Word import (mammoth.js) | REAL |
+| Paper checker rules | REAL, rule-based, no AI |
+| Sample papers | SYNTHETIC: original questions written for this project |
+| Evaluation test sets | SYNTHETIC: written by the team |
+| Testing with blind candidates | NOT DONE |
+
+## How it is built
+
+Plain HTML, CSS and JavaScript modules with no build step and no framework, so the whole app is small and works offline through a service worker.
+
+```
+site/
+  index.html, exam.html, check.html
+  js/paper.js       plain-text paper format -> questions
+  js/engine.js      exam state, palette status, time, scoring (pure functions, unit-tested)
+  js/mathspeech.js  LaTeX subset -> unambiguous spoken English
+  js/render.js      MathML (Temml) or plain-words rendering
+  js/speech.js      listen mode (Web Speech API, local voices)
+  js/exam.js        the exam screen
+  js/checker.js     12 cited rules, safe auto-fix
+  js/check.js       the checker screen, Word import
+  papers/*.txt      sample papers
+tests/  unit (node:test) and browser tests (Playwright + axe-core)
+eval/   pre-registration, test sets, runner, results
+```
+
+"AI explains, code computes": no AI model runs in the app. Every number on screen comes from `engine.js`, and the browser tests check that the score on screen equals the engine's score.
+
+### Paper format
+
+```
+Title: Quantitative aptitude, practice set 1
+Minutes: 15
+Negative: 0.25
+
+Q [MCQ] [2]
+What is the value of $\frac{3}{4} \times \frac{8}{9}$?
+A) $\frac{2}{3}$ *
+B) $\frac{11}{13}$
+Explanation: Multiply the numerators and the denominators.
+
+Q [NUM] [2]
+If $x^2 = 196$ and $x$ is positive, what is $x$?
+Answer: 14
+```
+
+Pictures are described with a `Diagram:` line. Question types: `MCQ`, `NUM`, `TEXT`.
+
+## Accessibility testing
+
+| Check | Result |
+|---|---|
+| axe-core (WCAG 2.1 A and AA plus best practice) on home, start, question, submit dialog, results, checker | 0 violations (automated, in CI) |
+| Whole exam with keyboard only | Passes (automated, in CI) |
+| Listen mode speaks question, options, maths in words, diagram description, summary, time | Passes (automated, speech recorded in CI) |
+| 360 px phone width, no horizontal scrolling | Passes (automated, in CI) |
+| NVDA on Windows, Narrator, TalkBack on Android | Manual test script below; results added as they are run |
+
+Manual script: start the aptitude paper with the screen reader on and listen mode off; reach question 2 by heading navigation; read the fraction; answer with arrow keys; mark for review; open question 8 from the question list; read the diagram description; submit; read the result. Record pass or fail for each step.
+
+## Data sources and licences
+
+- No learner data is used. All questions are original.
+- Facts quoted in the app and this README link to their sources above.
+- Temml, MIT licence (`site/vendor/TEMML-LICENSE.txt`). mammoth.js, BSD-2-Clause (`site/vendor/MAMMOTH-LICENSE.txt`). axe-core (MPL-2.0) and Playwright (Apache-2.0) are used only in tests.
+
+## Credits
+
+Designed, directed and tested by Debi. Code, research summaries and drafts written with Claude (Anthropic) as an AI assistant. See [CHANGELOG.md](CHANGELOG.md) for what was built and when.
+
+## Licence
+
+MIT

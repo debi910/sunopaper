@@ -7,3 +7,4 @@ All work in this repository was created from 19 December 2026 onwards. Times are
 - Candidate practice exam: question list, save and next, mark for review, clear, timer warnings, listen mode (device voices), lights-out mode, maths as MathML or plain words, autosave and resume.
 - Teacher paper checker: 12 rule-based checks with cited sources, safe automatic fixes, Word (.docx) import, "open as a practice exam".
 - Three original sample papers (aptitude, business law basics, a deliberately messy maths paper).
+- README, screenshots, licence, CI and Pages workflows.
