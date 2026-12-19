@@ -5,8 +5,8 @@
   "type": "module",
   "description": "Rehearse a screen-reader exam before exam day.",
   "scripts": {
-    "test": "node --test tests/unit/",
-    "test:e2e": "node --test tests/e2e/",
+    "test": "node --test tests/unit/*.test.js",
+    "test:e2e": "node --test --test-concurrency=1 tests/e2e/*.test.js",
     "eval": "node eval/run.js",
     "serve": "node tests/serve.js"
   },

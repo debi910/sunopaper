@@ -118,6 +118,6 @@ export function formatDuration(sec, { spoken = false } = {}) {
 
 // Time warnings announced once each (not every second): half time, 10, 5 and 1 minute left.
 export function dueWarnings(attempt, remainingSec, alreadySaid) {
-  const marks = [Math.floor(attempt.durationSec / 2), 600, 300, 60].filter(t => t < attempt.durationSec);
+  const marks = [...new Set([Math.floor(attempt.durationSec / 2), 600, 300, 60])].filter(t => t < attempt.durationSec);
   return marks.filter(t => remainingSec <= t && !alreadySaid.has(t));
 }
