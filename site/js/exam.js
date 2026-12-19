@@ -63,7 +63,13 @@ async function init() {
   if (saved) $("resume-wrap").hidden = false;
   $("resume-btn").addEventListener("click", () => { readSettings(); begin(saved); });
   $("setup").addEventListener("submit", (ev) => { ev.preventDefault(); readSettings(); begin(null); });
-  if (params.get("autostart") === "1" && !paper.errors.length) { readSettings(); begin(null); }
+  // Browsers only allow speech after a key press or click on the page, so "autostart"
+  // puts the focus on Start and asks for one key press instead of starting silently.
+  if (params.get("autostart") === "1" && !paper.errors.length) {
+    $("start-btn").textContent = "Press Enter to start (sound on)";
+    $("start-btn").focus();
+    $("start-btn").scrollIntoView({ block: "center" });
+  }
 }
 
 function readSettings() {

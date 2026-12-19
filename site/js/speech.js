@@ -37,10 +37,25 @@ export class Voice {
   say(text, { interrupt = true } = {}) {
     if (!this.enabled || !this.supported || !text) return;
     if (interrupt) window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(normalizeForSpeech(text));
-    u.rate = this.rate;
-    u.lang = this.lang;
-    if (this.voice) u.voice = this.voice;
-    window.speechSynthesis.speak(u);
+    // Speak in sentence-sized pieces: some browsers stop long utterances part-way.
+    for (const piece of chunk(normalizeForSpeech(text))) {
+      const u = new SpeechSynthesisUtterance(piece);
+      u.rate = this.rate;
+      u.lang = this.lang;
+      if (this.voice) u.voice = this.voice;
+      window.speechSynthesis.speak(u);
+    }
   }
+}
+
+export function chunk(text, max = 180) {
+  const sentences = text.match(/[^.?!]+[.?!]*\s*/g) || [text];
+  const out = [];
+  let cur = "";
+  for (const s of sentences) {
+    if ((cur + s).length > max && cur) { out.push(cur.trim()); cur = ""; }
+    cur += s;
+  }
+  if (cur.trim()) out.push(cur.trim());
+  return out;
 }

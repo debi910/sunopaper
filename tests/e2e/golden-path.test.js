@@ -62,6 +62,8 @@ test("listen mode with lights out: the page speaks, and keys answer and move", a
   const page = await env.browser.newPage();
   await page.addInitScript(SPEECH_STUB);
   await page.goto(env.base + "/exam.html?paper=aptitude-1&lights=1&listen=1&autostart=1");
+  assert.equal(await page.evaluate(() => document.activeElement.id), "start-btn", "one key press starts it (browsers need a user gesture for speech)");
+  await page.keyboard.press("Enter");
   await page.waitForFunction(() => window.__spoken.length > 0);
   assert.ok(await page.evaluate(() => document.documentElement.classList.contains("lights-out")));
   const first = await page.evaluate(() => window.__spoken[0]);

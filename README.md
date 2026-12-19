@@ -11,7 +11,7 @@
 ## For judges: try it in 30 seconds
 
 1. Open the [lights-out demo](https://debi910.github.io/sunopaper/exam.html?paper=aptitude-1&lights=1&listen=1&autostart=1). Turn your sound on.
-2. The screen goes black and the page reads question 1 aloud. Press **3** to answer, **N** for the next question, **R** to repeat, **S** for a summary, **L** to turn the lights back on.
+2. Press Enter once (browsers only allow speech after a key press). The screen goes black and the page reads question 1 aloud. Press **3** to answer, **N** for the next question, **R** to repeat, **S** for a summary, **L** to turn the lights back on.
 3. Then open the [paper checker](https://debi910.github.io/sunopaper/check.html), choose **Load a messy sample paper**, then **Apply safe automatic fixes**, then **Open as a practice exam**.
 
 To run everything locally (Node 22 and Google Chrome):

@@ -12,10 +12,12 @@ export async function setup() {
 
 // Replace speechSynthesis with a recorder, so tests can read what listen mode says.
 export const SPEECH_STUB = `
+  // __spoken holds one entry per voice.say() call: cancel() starts a new entry, speak() appends to it.
   window.__spoken = [];
+  let fresh = true;
   const fake = {
-    speak(u) { window.__spoken.push(u.text); },
-    cancel() {}, getVoices() { return [{ lang: "en-IN", localService: true, name: "Test" }]; },
+    speak(u) { if (fresh || !window.__spoken.length) { window.__spoken.push(u.text); fresh = false; } else window.__spoken[window.__spoken.length - 1] += " " + u.text; },
+    cancel() { fresh = true; }, getVoices() { return [{ lang: "en-IN", localService: true, name: "Test" }]; },
     addEventListener() {},
   };
   Object.defineProperty(window, "speechSynthesis", { value: fake, configurable: true });
