@@ -1,3 +1,4 @@
+import { segments } from "./paper.js";
 // LaTeX (exam subset) -> unambiguous spoken English. Deterministic, offline.
 // Style loosely follows ClearSpeak conventions: say where fractions, roots and
 // powers start and end when they are not simple, so a listener can rebuild them.
@@ -7,6 +8,9 @@ const GREEK = {
   alpha: "alpha", beta: "beta", gamma: "gamma", delta: "delta", theta: "theta",
   lambda: "lambda", mu: "mu", pi: "pi", sigma: "sigma", phi: "phi", omega: "omega",
   Delta: "capital delta", Sigma: "capital sigma", Omega: "capital omega",
+  epsilon: "epsilon", varepsilon: "epsilon", varphi: "phi", vartheta: "theta", eta: "eta", rho: "rho", tau: "tau",
+  psi: "psi", chi: "chi", xi: "xi", zeta: "zeta", nu: "nu", kappa: "kappa", iota: "iota",
+  Gamma: "capital gamma", Theta: "capital theta", Lambda: "capital lambda", Pi: "capital pi", Phi: "capital phi", Psi: "capital psi",
 };
 const OPS = {
   "+": "plus", "-": "minus", "=": "equals", "<": "is less than", ">": "is greater than",
@@ -16,6 +20,11 @@ const OPS = {
   ne: "is not equal to", neq: "is not equal to", approx: "is approximately equal to",
   to: "to", rightarrow: "gives", infty: "infinity", ldots: "dot dot dot", cdots: "dot dot dot",
   "%": "percent", ",": "comma", ":": "ratio", angle: "angle", degree: "degrees", circ: "degrees",
+  sim: "is similar to", cong: "is congruent to", equiv: "is equivalent to", propto: "is proportional to",
+  rightleftharpoons: "is in equilibrium with", leftrightarrow: "goes both ways to", longrightarrow: "gives", leftarrow: "comes from",
+  geqslant: "is greater than or equal to", leqslant: "is less than or equal to", ll: "is much less than", gg: "is much greater than",
+  mid: "such that", nabla: "del", partial: "partial", forall: "for all", exists: "there exists", emptyset: "the empty set", varnothing: "the empty set",
+  supset: "is a superset of", subseteq: "is a subset of or equal to", setminus: "minus", because: "because", triangle: "triangle", square: "square", prime: "prime",
   parallel: "is parallel to", implies: "implies", iff: "if and only if", in: "is in", notin: "is not in", subset: "is a subset of", cup: "union", cap: "intersection", perp: "is perpendicular to", therefore: "therefore",
 };
 const FUNCS = { sin: "sine", cos: "cosine", tan: "tangent", log: "log", ln: "natural log", sec: "secant", cot: "cotangent", cosec: "cosecant", csc: "cosecant" };
@@ -44,7 +53,8 @@ function tokenize(src) {
           if (src[j] === "}") { if (--depth === 0) break; out += "}"; continue; }
           out += src[j];
         }
-        toks.push({ k: "textraw", v: out });
+        if (name === "mathrm" && /[\\^_{]/.test(out)) toks.push({ k: "textraw", v: speakMath(out.replace(/\\[,;!: ]/g, " ")) });
+        else toks.push({ k: "textraw", v: out.replace(/\\[,;!: ]/g, " ") });
         i = j + 1;
         continue;
       }
@@ -52,7 +62,9 @@ function tokenize(src) {
       continue;
     }
     if (/[0-9.]/.test(c)) {
-      const grouped = src.slice(i).match(/^\d{1,3}(?:,\d{2})*,\d{3}(?![\d,])(?:\.\d+)?/); // 1,000 or 1,00,000
+      // 1,000 or 1,00,000, but not a pair or list such as (2,500) or \{1,234\}
+      const inList = /[({,]\s*$/.test(src.slice(0, i));
+      const grouped = !inList && src.slice(i).match(/^\d{1,3}(?:,\d{2})*,\d{3}(?![\d,])(?:\.\d+)?/);
       if (grouped) { toks.push({ k: "num", v: grouped[0].replace(/,/g, "") }); i += grouped[0].length; continue; }
       const m = src.slice(i).match(/^[0-9]+(?:\.[0-9]+)?/) || src.slice(i).match(/^\.[0-9]+/);
       if (m) { toks.push({ k: "num", v: m[0] }); i += m[0].length; continue; }
@@ -119,7 +131,15 @@ function parse(toks) {
       }
       if (v === "binom") { const a = group(), b = group(); return { n: "binom", a, b }; }
       if (v === "overline" || v === "bar") { const a = group(); return { n: "text", v: say(a) + " bar" }; }
-      if (v === "vec") { const a = group(); return { n: "text", v: "vector " + say(a) }; }
+      if (v === "vec" || v === "overrightarrow") { const a = group(); return { n: "text", v: "vector " + say(a) }; }
+      if (v === "overleftrightarrow") { const a = group(); return { n: "text", v: "line " + say(a) }; }
+      if (v === "hat") { const a = group(); return { n: "text", v: say(a) + " hat" }; }
+      if (v === "xrightarrow" || v === "xleftarrow") {
+        if (peek() && peek().k === "[") { next(); seq("]"); if (peek() && peek().k === "]") next(); }
+        const a = group(); const flat = flatText(a); const w = /^[A-Za-z]{3,}$/.test(flat) ? flat : say(a);
+        return { n: "text", v: (v === "xrightarrow" ? "gives" : "comes from") + (w ? ", with " + w + "," : "") };
+      }
+      if (/^(displaystyle|textstyle|scriptstyle|limits|nolimits|boldsymbol|mathit|mathsf|mathcal|operatorname)$/.test(v)) return null;
       if (v === "mathbb") { const a = group(); const L = flatText(a); return { n: "text", v: ({ R: "the real numbers", N: "the natural numbers", Z: "the integers", Q: "the rational numbers", C: "the complex numbers" })[L] || "double-struck " + L }; }
       if (v === "sum" || v === "prod" || v === "int" || v === "lim") return { n: "bigop", v };
       if (v === "Rightarrow" || v === "implies") return { n: "op", v: "implies" };
@@ -225,6 +245,8 @@ function say(node) {
       const e = intOf(node.exp);
       const expTxt = flatText(node.exp);
       if (expTxt === "\\circ" || expTxt === "circ" || (node.exp.n === "seq" && node.exp.items.length === 1 && node.exp.items[0].n === "op" && node.exp.items[0].v === "circ")) return base + " degrees";
+      if (node.base.n === "fn" && say(node.exp) === "negative 1") return "inverse " + base;
+      if (node.base.n === "sqrt") return base + ", end root, " + (e !== null && ORD[e] ? ORD[e] : (isSimple(node.exp) ? "to the power " + say(node.exp) : "raised to the power " + say(node.exp) + ", end power"));
       if (e !== null && ORD[e]) return base + " " + ORD[e];
       if (isSimple(node.exp)) return base + " to the power " + say(node.exp);
       return base + " raised to the power " + say(node.exp) + ", end power";
@@ -233,7 +255,7 @@ function say(node) {
       if (node.base.n === "fn" && node.base.v === "log") return "log base " + say(node.sub) + " of";
       return isSimple(node.sub) ? say(node.base) + " sub " + say(node.sub) : say(node.base) + " with subscript " + say(node.sub) + ", end subscript";
     }
-    case "set": return "the set " + say(node.a) + ", end set";
+    case "set": return "the set " + say(node.a).replace(/ ratio /g, " such that ").replace(/ such that such that /g, " such that ") + ", end set";
     case "binom": return say(node.a) + " choose " + say(node.b);
     case "bigop": {
       if (node.v === "lim") return "the limit" + (node.lower ? " as " + say(node.lower) : "") + " of";
@@ -251,6 +273,12 @@ function sayItems(items) {
     // Unary minus at start or after an operator: "negative"
     if (it.n === "op" && it.v === "-" && (i === 0 || (items[i - 1].n === "op" && items[i - 1].v !== "!"))) { words.push("negative"); continue; }
     const nextIt = items[i + 1];
+    // {}^{n}C_{r} and {}^{n}P_{r}: "n C r"
+    if (it.n === "pow" && !say(it.base) && nextIt && nextIt.n === "sub" && nextIt.base.n === "var" && /^[CP]$/.test(nextIt.base.v)) {
+      words.push(`${say(it.exp)} ${nextIt.base.v} ${say(nextIt.sub)}`); i++; continue;
+    }
+    // a \cdot b between vectors is a dot product
+    if (it.n === "op" && it.v === "cdot" && (/^vector /.test(say(items[i - 1] || {})) || (nextIt && /^vector /.test(say(nextIt))))) { words.push("dot"); continue; }
     // Mixed number: 2\frac{1}{2} -> "2 and 1 half"
     if (it.n === "num" && /^\d+$/.test(it.v) && nextIt && nextIt.n === "frac" && intOf(nextIt.a) !== null && intOf(nextIt.b) !== null) {
       words.push(it.v + " and"); continue;
@@ -277,5 +305,5 @@ export function speakMath(latex) {
 
 export function speakText(text) {
   // Text with $...$ maths -> fully spoken string
-  return String(text).replace(/\$([^$]+)\$/g, (_, m) => " " + speakMath(m) + " ").replace(/\s+/g, " ").trim();
+  return segments(String(text)).map(s => s.t !== undefined ? s.t : " " + speakMath(s.m) + " ").join("").replace(/\s+/g, " ").trim();
 }

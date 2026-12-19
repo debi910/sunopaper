@@ -35,5 +35,8 @@ Q [NUM] [2]
 Solve: ![equation](eq1.png)
 Answer: 7
 
+Q [NUM] [1]
+Each row of the table follows the same rule. What number comes next in the second row?
 | 2 | 4 | 6 |
 | 3 | 6 | 9 |
+Answer: 12

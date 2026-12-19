@@ -39,7 +39,9 @@ export function parsePaper(src) {
       if (dup) paper.errors.push(`Question ${q.number}: option ${dup} appears twice.`);
       if (!dup && keys.join("") !== "ABCDEFGH".slice(0, keys.length)) paper.errors.push(`Question ${q.number}: options should be lettered A, B, C... in order (found ${keys.join(", ")}).`);
     }
-    if (q.type === "NUM" && q.answer == null) paper.errors.push(`Question ${q.number}: a NUM question needs an "Answer:" line.`);
+    delete q.closed;
+    if (q.type === "NUM" && q.answer == null && !paper.errors.some(e => e.startsWith(`Question ${q.number}: the answer`))) paper.errors.push(`Question ${q.number}: a NUM question needs an "Answer:" line.`);
+    if (/\[EQUATION MISSING/.test(q.text + " " + q.options.map(o => o.text).join(" "))) paper.errors.push(`Question ${q.number}: an equation from Word is missing. Retype it as $...$.`);
     if (!q.text) paper.errors.push(`Question ${q.number}: the question text is empty.`);
     paper.questions.push(q);
     q = null;
@@ -54,12 +56,12 @@ export function parsePaper(src) {
       const val = header[2].trim();
       if (key === "title") paper.title = val;
       else if (key === "minutes") {
-        const n = Number(val);
-        if (Number.isFinite(n) && n > 0) paper.minutes = n;
-        else paper.errors.push(`Line ${lineNo}: Minutes must be a positive number.`);
+        const n = /^\d+(?:\.\d+)?$/.test(val) ? Number(val) : NaN;
+        if (n >= 1 && n <= 600) paper.minutes = n;
+        else paper.errors.push(`Line ${lineNo}: Minutes must be a number from 1 to 600.`);
       } else if (key === "negative") {
-        const n = Number(val);
-        if (Number.isFinite(n) && n >= 0 && n <= 1) paper.negative = n;
+        const n = /^\d*\.?\d+$/.test(val) ? Number(val) : NaN;
+        if (n >= 0 && n <= 1) paper.negative = n;
         else paper.errors.push(`Line ${lineNo}: Negative must be a fraction of the marks between 0 and 1 (for example 0.25).`);
       } else if (key === "language") paper.language = val || "en-IN";
       else if (key === "instructions") paper.instructions.push(val);
@@ -71,7 +73,7 @@ export function parsePaper(src) {
       q = {
         number: paper.questions.length + 1, type: qh[1].toUpperCase(),
         marks: qh[2] ? Number(qh[2]) : 1, textLines: [], options: [],
-        answer: null, tolerance: 0, explanation: "", diagrams: [],
+        answer: null, tolerance: 0, explanation: "", diagrams: [], closed: false,
       };
       continue;
     }
@@ -79,21 +81,34 @@ export function parsePaper(src) {
       if (line.trim()) paper.errors.push(`Line ${lineNo}: text before the first question is ignored ("${line.trim().slice(0, 40)}").`);
       continue;
     }
-    const opt = line.match(/^\(?([A-Ha-h])[).]\s+(.*?)(\s+\*)?\s*$/);
+    const opt = line.match(/^(\()?([A-Ha-h])([).])\s+(.*?)(\s+\*)?\s*$/);
     const hasText = q.textLines.some(l => l.trim());
-    if (opt && q.type === "MCQ" && hasText && !(opt[0].match(/^[A-H]\.\s+[A-Z]\.\s/) && !q.options.length)) {
-      opt[1] = opt[1].toUpperCase();
-      q.options.push({ key: opt[1], text: opt[2], correct: Boolean(opt[3]) });
+    // "A) x" and "(a) x" are always options. "A. x" is an option only when A is the
+    // next letter expected, so a name like "B. R. Ambedkar" in the question stays text.
+    const expected = "ABCDEFGH"[q.options.length];
+    const isOpt = opt && q.type === "MCQ" && hasText && !q.closed &&
+      (opt[3] === ")" || opt[2] === expected);
+    if (isOpt) {
+      const o = [opt[0], opt[2], opt[4], opt[5]];
+      const optM = o;
+      q.options.push({ key: optM[1].toUpperCase(), text: optM[2], correct: Boolean(optM[3]) });
       continue;
     }
-    const ans = line.match(/^Answer\s*:\s*(-?\d+(?:\.\d+)?)(?:\s*(?:±|\+\/-)\s*(\d+(?:\.\d+)?))?\s*$/i);
-    if (ans) { q.answer = Number(ans[1]); q.tolerance = ans[2] ? Number(ans[2]) : 0; continue; }
+    const ansLine = line.match(/^Answer\s*:\s*(.*)$/i);
+    if (ansLine) {
+      const ans = ansLine[1].trim().match(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+))(?:\s*(?:±|\+\/-)\s*(\d+(?:\.\d+)?|\.\d+))?$/);
+      if (q.type !== "NUM") paper.errors.push(`Question ${q.number}: "Answer:" is only for NUM questions. Mark the correct option with * instead.`);
+      else if (!ans) paper.errors.push(`Question ${q.number}: the answer "${ansLine[1].trim().slice(0, 20)}" is not a plain number (write 0.5, not 1/2).`);
+      else { q.answer = Number(ans[1]); q.tolerance = ans[2] ? Number(ans[2]) : 0; }
+      if (q.type === "NUM") q.closed = true;
+      continue;
+    }
     const ex = line.match(/^Explanation\s*:\s*(.*)$/i);
-    if (ex) { q.explanation = (q.explanation ? q.explanation + " " : "") + ex[1].trim(); continue; }
+    if (ex) { q.explanation = (q.explanation ? q.explanation + " " : "") + ex[1].trim(); if (q.type !== "MCQ" || q.options.length) q.closed = true; continue; }
     const dg = line.match(/^Diagram\s*:\s*(.*)$/i);
     if (dg) { q.diagrams.push(dg[1].trim()); continue; }
-    if (q.options.length && line.trim()) {
-      paper.errors.push(`Question ${q.number}: text after the options is ignored ("${line.trim().slice(0, 40)}").`);
+    if ((q.options.length || q.closed) && line.trim()) {
+      paper.errors.push(`Question ${q.number}: text after the ${q.options.length ? "options" : "answer"} is ignored ("${line.trim().slice(0, 40)}").`);
       continue;
     }
     q.textLines.push(line);
@@ -104,11 +119,14 @@ export function parsePaper(src) {
 }
 
 // Split text into plain and maths segments: "Find $x^2$" -> [{t:"text"},{m:"x^2"}]
+// "$5 and $3" is money, not maths: a span with no maths signs but ordinary words is left as text.
+const looksLikeProse = (m) => !/[\\^_{}=<>]/.test(m) && /(?:^|\s)[A-Za-z]{3,}(?:\s|$)/.test(m) && /^\d/.test(m);
 export function segments(text) {
   const out = [];
   const re = /\$([^$]+)\$/g;
   let last = 0, m;
   while ((m = re.exec(text))) {
+    if (looksLikeProse(m[1])) { re.lastIndex = m.index + 1; continue; }
     if (m.index > last) out.push({ t: text.slice(last, m.index) });
     out.push({ m: m[1] });
     last = re.lastIndex;

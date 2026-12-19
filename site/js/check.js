@@ -117,8 +117,8 @@ function runCheck({ focus = true, note = "" } = {}) {
     $("parse-status").textContent = `${plural(paper.questions.length, "question")} read correctly.` + (s.blocker ? " It still has blockers: a blind candidate could not answer every question." : "");
     $("try-btn").disabled = false;
   } else {
-    $("parse-status").textContent = "Before it can run as an exam: " + (paper.errors.slice(0, 4).join(" ") || "add questions.");
-    $("try-btn").disabled = !paper.questions.length;
+    $("parse-status").textContent = "Before it can run as an exam, fix these: " + (paper.errors.slice(0, 4).join(" ") || "add questions.");
+    $("try-btn").disabled = true;
   }
   if (focus) $("out-h").focus();
 }
@@ -150,18 +150,50 @@ async function readZipEntry(buf, name) {
   return null;
 }
 
+// For each Word paragraph that holds an equation, its text with "[EQUATION MISSING]"
+// where each equation was, and the same text without the equations (what mammoth gives).
+function equationParagraphs(xml) {
+  const doc = new DOMParser().parseFromString(xml, "application/xml");
+  const W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+  const M = "http://schemas.openxmlformats.org/officeDocument/2006/math";
+  const out = [];
+  for (const p of doc.getElementsByTagNameNS(W, "p")) {
+    if (!p.getElementsByTagNameNS(M, "oMath").length) continue;
+    let marked = "", plain = "";
+    (function walk(n) {
+      for (const c of n.childNodes) {
+        if (c.namespaceURI === M && (c.localName === "oMath" || c.localName === "oMathPara")) { marked += " [EQUATION MISSING] "; continue; }
+        if (c.namespaceURI === W && c.localName === "t") { marked += c.textContent; plain += c.textContent; continue; }
+        if (c.namespaceURI === W && c.localName === "tab") { marked += "\t"; plain += "\t"; continue; }
+        if (c.nodeType === 1) walk(c);
+      }
+    })(p);
+    out.push({ marked: marked.replace(/\s+/g, " ").trim(), plain: plain.replace(/\s+/g, " ").trim(), count: p.getElementsByTagNameNS(M, "oMath").length });
+  }
+  return out;
+}
+
 async function readFile(file) {
   importNotes = [];
   if (/\.docx$/i.test(file.name)) {
     const buf = await file.arrayBuffer();
     let xml = null;
     try { xml = await readZipEntry(buf, "word/document.xml"); } catch { xml = null; }
-    const eqs = xml ? (xml.match(/<m:oMath[\s>]/g) || []).length : 0;
-    if (eqs) importNotes.push({ ...RULE["word-equation"], rule: "word-equation", line: 0, excerpt: "", title: `${RULE["word-equation"].title}: ${plural(eqs, "equation")} in this file` });
     const result = await window.mammoth.convertToHtml({ arrayBuffer: buf }, {
       convertImage: window.mammoth.images.imgElement(() => Promise.resolve({ src: "picture" })),
     });
-    return htmlToPaperText(result.value);
+    const lines = htmlToPaperText(result.value).split("\n");
+    if (xml) {
+      // Put a marker where each equation was, so the checker can point at the line.
+      let lost = 0;
+      const used = new Set();
+      for (const para of equationParagraphs(xml)) {
+        const k = lines.findIndex((l, i) => !used.has(i) && l.replace(/\s+/g, " ").trim() === para.plain);
+        if (k >= 0) { used.add(k); lines[k] = para.marked; } else lost += para.count;
+      }
+      if (lost) importNotes.push({ ...RULE["word-equation"], rule: "word-equation", line: 0, excerpt: "", title: `${RULE["word-equation"].title}: ${plural(lost, "equation")} that could not be placed` });
+    }
+    return lines.join("\n");
   }
   return file.text();
 }

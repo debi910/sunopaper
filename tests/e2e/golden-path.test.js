@@ -120,7 +120,7 @@ test("teacher flow: check the messy paper, fix it, open it as an exam", async ()
   await page.click("#try-btn");
   await page.waitForURL(/paper=custom/);
   await page.click("#start-btn");
-  assert.equal(await page.locator("#q-heading").textContent(), "Question 1 of 6");
+  assert.equal(await page.locator("#q-heading").textContent(), "Question 1 of 7");
   assert.equal(await page.locator("#answer-form input[type=radio]").count(), 4, "squeezed options were split into 4");
   await page.close();
 });
@@ -172,8 +172,45 @@ test("a Word file with equations raises a blocker instead of silently losing the
   await page.goto(env.base + "/check.html");
   await page.setInputFiles("#file", new URL("../fixtures/word-equations.docx", import.meta.url).pathname);
   await page.waitForSelector(".finding");
-  const first = await page.locator(".finding").first().textContent();
-  assert.match(first, /Equation made with Word's equation tool: 2 equations/);
+  const first = await page.locator(".finding", { hasText: "Equation made" }).first().textContent();
+  assert.match(first, /Equation made with Word.s equation tool, line \d/);
+  assert.match(await page.locator("#src").inputValue(), /Solve \[EQUATION MISSING\]/);
+  assert.match(await page.locator("#src").inputValue(), /Area is \[EQUATION MISSING\]/);
+  assert.ok(await page.locator("#try-btn").isDisabled(), "a paper with missing equations cannot be opened as an exam");
   assert.match(await page.locator("#src").inputValue(), /Q \[NUM\] \[1\]/);
+  await page.close();
+});
+
+test("round-2 audit regressions: tables, autostart never wipes a saved attempt, errored papers blocked, Escape leaves a number box", async () => {
+  const page = await env.browser.newPage();
+  await page.addInitScript(SPEECH_STUB);
+  // A table question renders as a real table with column headers.
+  const tableSrc = "Title: T\nMinutes: 5\n\nQ [NUM] [1]\nSales by year:\n| Year | Sales |\n| --- | --- |\n| 2021 | 45 |\n| 2022 | 60 |\nBy how much did sales grow?\nAnswer: 15\n";
+  await page.goto(env.base + "/exam.html?paper=custom#src=" + encodeURIComponent(tableSrc));
+  await page.click("#start-btn");
+  assert.equal(await page.locator("#q-text table th[scope=col]").count(), 2);
+  assert.deepEqual(await axeViolations(page), [], "table question");
+  // Escape leaves the answer box so listen-mode keys work again.
+  await page.goto(env.base + "/exam.html?paper=custom&listen=1#src=" + encodeURIComponent(tableSrc));
+  await page.click("#start-btn");
+  await page.locator("#ans-input").focus();
+  await page.keyboard.press("Escape");
+  assert.equal(await page.evaluate(() => document.activeElement.id), "q-heading");
+  await page.keyboard.press("r");
+  assert.match(await page.evaluate(() => window.__spoken.at(-1)), /Columns: Year, Sales\. Row 1: Year 2021, Sales 45/);
+  // A paper with an unreadable answer cannot be started (it could mark 0 as correct).
+  await page.goto(env.base + "/exam.html?paper=custom#src=" + encodeURIComponent("Q [NUM]\nHalf of 1?\nAnswer: 1/2\n"));
+  assert.ok(await page.locator("#start-btn").isDisabled());
+  // autostart focuses Resume, not Start, when there is a saved attempt.
+  await page.goto(env.base + "/exam.html?paper=law-basics-1");
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await page.click("#start-btn");
+  await page.check("input[value='B']");
+  await page.click("#save-next");
+  await page.goto(env.base + "/exam.html?paper=law-basics-1&autostart=1");
+  assert.equal(await page.evaluate(() => document.activeElement.id), "resume-btn");
+  await page.keyboard.press("Enter");
+  assert.equal(await page.locator("#palette li:nth-child(1) button").getAttribute("aria-label"), "Question 1, answered");
   await page.close();
 });

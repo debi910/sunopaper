@@ -80,7 +80,7 @@ export function isCorrect(q, value) {
   if (q.type === "MCQ") return q.options.some(o => o.correct && o.key === value);
   if (q.type === "NUM") {
     const n = Number(String(value).trim());
-    if (!Number.isFinite(n)) return false;
+    if (!Number.isFinite(n) || typeof q.answer !== "number" || !Number.isFinite(q.answer)) return false;
     return Math.abs(n - q.answer) <= q.tolerance + 1e-9;
   }
   return null; // TEXT answers are not machine-marked

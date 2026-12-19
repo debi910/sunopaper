@@ -26,7 +26,11 @@ voice.onSay = (text) => { const c = $("caption-text"); if (c) c.textContent = te
 // ---------- loading ----------
 async function loadSource() {
   if (paperId === "custom") {
-    const fromHash = location.hash.startsWith("#src=") ? decodeURIComponent(location.hash.slice(5)) : null;
+    let fromHash = null;
+    if (location.hash.startsWith("#src=")) {
+      try { fromHash = decodeURIComponent(location.hash.slice(5)); }
+      catch { throw new Error("This practice paper link is damaged. Open it again from “Check a paper”."); }
+    }
     const src = fromHash || store.get("sunopaper.custom");
     if (!src) throw new Error("No checked paper was found on this device. Open “Check a paper” first.");
     return src;
@@ -51,7 +55,7 @@ async function init() {
   document.title = paper.title + " · SunoPaper";
   voice.setLang(paper.language);
   for (const id of ["exam", "results", "instructions"]) $(id).lang = paper.language;
-  $("paper-title-start").textContent = `${paper.title}. ${paper.questions.length} questions, ${totalMarks(paper)} marks, ${paper.minutes} minutes before compensatory time.`;
+  $("paper-title-start").textContent = `${paper.title}. ${paper.questions.length} ${paper.questions.length === 1 ? "question" : "questions"}, ${totalMarks(paper)} ${totalMarks(paper) === 1 ? "mark" : "marks"}, ${paper.minutes} ${paper.minutes === 1 ? "minute" : "minutes"} before compensatory time.`;
   if (paper.errors.length) {
     const box = $("paper-errors");
     const h = document.createElement("h2"); h.textContent = "Problems in this paper"; box.append(h);
@@ -77,10 +81,17 @@ async function init() {
   $("setup").addEventListener("submit", (ev) => { ev.preventDefault(); readSettings(); begin(null); });
   // Browsers only allow speech after a key press or click on the page, so "autostart"
   // puts the focus on Start and asks for one key press instead of starting silently.
-  if (params.get("autostart") === "1" && !paper.errors.length) {
-    $("start-btn").textContent = "Press Enter to start (sound on)";
-    $("start-btn").focus();
-    $("start-btn").scrollIntoView({ block: "center" });
+  if (paper.errors.length) {
+    // A paper with errors could mark answers wrongly, so it cannot be started.
+    $("start-btn").disabled = true;
+    $("start-btn").textContent = "Fix the problems above to start";
+  } else if (params.get("autostart") === "1") {
+    // Never let one key press throw away a saved attempt: focus Resume when there is one.
+    const target = saved ? $("resume-btn") : $("start-btn");
+    if (!saved) $("start-btn").textContent = "Press Enter to start (sound on)";
+    else $("resume-btn").textContent = "Press Enter to resume your saved attempt (sound on)";
+    target.focus();
+    target.scrollIntoView({ block: "center" });
   }
 }
 
@@ -151,7 +162,7 @@ function tick() {
     saidWarnings.add(w);
     announce(`${E.formatDuration(left, { spoken: true })} left.`, { interrupt: false });
   }
-  if (left % 10 === 0) saveAttempt();
+  if (left % 3 === 0) saveAttempt();
 }
 function updateTimer(left) {
   const t = $("timer");
@@ -253,7 +264,7 @@ function questionSpeech(q, i) {
   for (const d of q.diagrams) s += `Diagram description: ${plainOf(d)} `;
   if (q.type === "MCQ") s += optionsSpeech(q) + " ";
   if (E.hasAnswer(it)) s += `Your saved answer: ${answerSpeech(q, it.answer)}.`;
-  else s += q.type === "MCQ" ? `Press 1 to ${q.options.length} to choose, then Enter to save.` : "Type your answer, then press Enter to save.";
+  else s += q.type === "MCQ" ? `Press 1 to ${q.options.length} to choose, then Enter to save.` : "Type your answer, then press Enter to save. Press Escape to leave the box and use the command keys.";
   return s;
 }
 function optionsSpeech(q) { return "Options. " + q.options.map((o, k) => `${k + 1}, ${o.key}: ${plainOf(o.text)}.`).join(" "); }
@@ -300,6 +311,13 @@ function buildAnswer(q, it) {
     input.addEventListener("input", () => { pending = input.value.trim(); });
     input.addEventListener("keydown", (ev) => {
       if (ev.key === "Enter" && q.type === "NUM") { ev.preventDefault(); saveNext(); }
+      // A way out of the box for listen-mode users, whose single-key commands do not work while typing.
+      if (ev.key === "Escape") {
+        ev.preventDefault(); ev.stopPropagation();
+        voice.stop();
+        $("q-heading").focus();
+        if (voice.enabled) voice.say("Out of the answer box. Commands work again. Press Tab to go back to the box.");
+      }
     });
     field.append(label, input, hint); f.append(field);
   }
@@ -408,7 +426,7 @@ function showResults(timeUp) {
     const h = document.createElement("h3");
     h.textContent = `Question ${i + 1}: ${r.result}${r.points ? ` (${r.points > 0 ? "+" : ""}${r.points})` : ""}`;
     h.className = r.result === "correct" ? "ok" : r.result === "wrong" ? "no" : "muted";
-    const qt = document.createElement("p"); renderInto(qt, q.text, settings.maths);
+    const qt = document.createElement("div"); renderInto(qt, q.text, settings.maths);
     const yours = document.createElement("p");
     yours.textContent = "Your answer: " + (E.hasAnswer(it) ? answerSpeech(q, it.answer) : "none");
     sec.append(h, qt, yours);
@@ -477,7 +495,7 @@ document.addEventListener("focusin", (ev) => {
   const t = ev.target;
   if (t.matches?.("input[type=radio]")) return;
   if (t.matches?.("button, a")) voice.say((t.getAttribute("aria-label") || t.textContent).trim() + (t.disabled ? ", unavailable" : ", button"));
-  else if (t.id === "ans-input") voice.say("Answer box. " + ($("ans-input").value ? "Contains " + $("ans-input").value : "Empty"));
+  else if (t.id === "ans-input") voice.say("Answer box. " + ($("ans-input").value ? "Contains " + $("ans-input").value : "Empty") + ". Escape leaves the box.");
 });
 // Echo typed characters in listen mode, so a number can be entered by ear.
 document.addEventListener("input", (ev) => {
@@ -505,7 +523,8 @@ document.addEventListener("keydown", (ev) => {
   }
   const handled = () => ev.preventDefault();
   if (q.type === "MCQ" && k !== "g" && tag !== "button" && tag !== "a") {
-    const idx = /^[1-8]$/.test(k) ? Number(k) - 1 : q.options.findIndex(o => o.key.toLowerCase() === k);
+    // Letters A to G choose options; H is kept for help (use 8 for an eighth option).
+    const idx = /^[1-8]$/.test(k) ? Number(k) - 1 : k === "h" ? -1 : q.options.findIndex(o => o.key.toLowerCase() === k);
     if (idx >= 0 && idx < q.options.length) { handled(); choose(q.options[idx].key); return; }
   }
   switch (k) {
@@ -526,6 +545,9 @@ document.addEventListener("keydown", (ev) => {
       break;
   }
 });
+
+addEventListener("pagehide", saveAttempt);
+document.addEventListener("visibilitychange", () => { if (document.hidden) saveAttempt(); });
 
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 init();

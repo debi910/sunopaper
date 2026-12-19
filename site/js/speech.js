@@ -3,12 +3,44 @@
 // It never sends text anywhere: speechSynthesis runs on the device.
 import { speakText } from "./mathspeech.js";
 
+// 1,20,00,000 -> "1 crore 20 lakh"; numbers written with Indian grouping are read the Indian way.
+function indianWords(n) {
+  const parts = [];
+  const crore = Math.floor(n / 1e7), lakh = Math.floor((n % 1e7) / 1e5), rest = n % 1e5;
+  if (crore) parts.push(`${crore} crore`);
+  if (lakh) parts.push(`${lakh} lakh`);
+  if (rest) parts.push(String(rest));
+  return parts.join(" ") || "0";
+}
+
+function numberWords(raw) {
+  if (/^\d{1,2}(?:,\d{2})+,\d{3}$/.test(raw)) return indianWords(Number(raw.replace(/,/g, "")));
+  return raw.replace(/,/g, "");
+}
+
+const UNITS = [
+  [/\bkm\s*\/\s*h(?:r)?\b|\bkmph\b/g, "kilometres per hour"], [/\bm\s*\/\s*s\b/g, "metres per second"],
+  [/°\s?C\b/g, " degrees Celsius"], [/°\s?F\b/g, " degrees Fahrenheit"], [/°/g, " degrees"],
+  [/(\d)\s?km\b/g, "$1 kilometres"], [/(\d)\s?cm\b/g, "$1 centimetres"], [/(\d)\s?mm\b/g, "$1 millimetres"],
+  [/(\d)\s?kg\b/g, "$1 kilograms"], [/(\d)\s?mg\b/g, "$1 milligrams"], [/(\d)\s?ml\b/g, "$1 millilitres"],
+  [/(\d)\s?m\b(?!\s*\/)/g, "$1 metres"], [/(\d)\s?g\b/g, "$1 grams"], [/(\d)\s?l\b/g, "$1 litres"],
+  [/\bkm\b/g, "kilometres"], [/\bcm\b/g, "centimetres"],
+];
+
+const NUM = String.raw`\d{1,3}(?:,\d{2})*,\d{3}|\d{1,3}(?:,\d{3})+|\d+`;
+
 export function normalizeForSpeech(text) {
-  return speakText(String(text))
-    .replace(/₹\s?([\d,]+(?:\.\d+)?)/g, (_, n) => n.replace(/,/g, "") + " rupees")
-    .replace(/\bkm\b/g, "kilometres").replace(/\bcm\b/g, "centimetres")
-    .replace(/(\d)(?:,(?=\d{2,3}\b|\d{2},))/g, "$1")
-    .replace(/\s+([?.!,])/g, "$1").replace(/([?.!])\./g, "$1");
+  let s = speakText(String(text));
+  // Money: rupees and dollars, keeping lakh / crore with the number.
+  s = s.replace(new RegExp(String.raw`(?:₹|\bRs\.?|\bINR)\s?(${NUM})(\.\d+)?(\s+(?:lakh|crore|thousand|hundred)s?\b)?`, "g"),
+    (_, n, dec = "", unit = "") => `${numberWords(n)}${dec}${unit} rupees`);
+  s = s.replace(new RegExp(String.raw`\$\s?(${NUM})(\.\d+)?(\s+(?:million|billion|thousand)\b)?`, "g"),
+    (_, n, dec = "", unit = "") => `${numberWords(n)}${dec}${unit} dollars`);
+  for (const [re, w] of UNITS) s = s.replace(re, w);
+  // A pair like (10,20) keeps its comma; grouped numbers lose theirs.
+  s = s.replace(/\((\d+),(\d+)\)/g, "($1 comma $2)");
+  s = s.replace(new RegExp(String.raw`\b(?:\d{1,2}(?:,\d{2})+,\d{3}|\d{1,3}(?:,\d{3})+)\b`, "g"), (m) => numberWords(m));
+  return s.replace(/\s+([?.!,])/g, "$1").replace(/([?.!])\./g, "$1").replace(/\s{2,}/g, " ").trim();
 }
 
 export class Voice {

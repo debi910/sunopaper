@@ -19,13 +19,13 @@ To run everything locally (Node 22 and Google Chrome):
 ```
 git clone https://github.com/debi910/sunopaper && cd sunopaper
 npm ci
-npm test            # 28 unit tests
-npm run test:e2e    # 7 browser tests: keyboard-only exam, listen mode, resume, teacher flow, hand fixes to 0 blockers, Word equations, axe + phone width
+npm test            # 34 unit tests
+npm run test:e2e    # 8 browser tests: keyboard-only exam, listen mode, resume, teacher flow, hand fixes, Word equations, tables, axe + phone width
 npm run eval        # pre-registered evaluations, writes eval/RESULTS.md
 npm run serve       # http://127.0.0.1:8080/
 ```
 
-Expected: `# pass 28` and `# pass 7`, and both evaluations print **PASS**.
+Expected: `# pass 34` and `# pass 8`, and both evaluations print **PASS**.
 
 ## The problem
 
@@ -40,10 +40,11 @@ But a right is not the same as being ready:
 ## What it does
 
 **For candidates: a practice exam built to be heard.**
-- The layout of Indian computer-based tests: question list with not visited, not answered, answered, marked for review, and answered and marked; Save & Next; Save & Mark for review; Mark for review & Next; Clear response; Submit with a summary; negative marking; numeric-entry questions. As in those exams, choosing an option does not save it until you press Save.
+- Modelled on the layout of Indian computer-based tests (NTA and TCS-style; not a copy of any vendor's screen): question list with not visited, not answered, answered, marked for review, and answered and marked; Save & Next; Save & Mark for review; Mark for review & Next; Clear response; Submit with a summary; negative marking; numeric-entry questions. As in those exams, choosing an option does not save it until you press Save.
 - Compensatory time (20 minutes per hour, as in the 2022 Ministry of Social Justice guidelines), with spoken warnings at half time, 10, 5 and 1 minute, never a ticking announcement every second.
 - Maths as real MathML for screen readers that read maths, or as unambiguous plain words ("the fraction with numerator x plus 1 and denominator 2, end fraction") for those that do not.
 - Diagram descriptions written by the teacher, shown and read with the question.
+- Data tables (pipe tables in the paper) shown as real tables and read row by row with their column names; rupees, lakh and crore, and common units read out in words.
 - **Listen mode** speaks the page with the device's own offline voices, with single-key commands. **Lights-out mode** blacks out the screen so sighted teachers, parents and judges can feel the task.
 - Autosave and resume, so a crashed screen reader or a reload does not lose the attempt.
 - A results review with explanations, a practice report (time spent per question), and **Practise my wrong and skipped questions**, which builds a short new test from them.
@@ -71,7 +72,7 @@ The result we quote is **run 1**, kept unchanged in [eval/RESULTS-run1.md](eval/
 
 Honest notes:
 - Run 1 missed "Choose the word in bold". We later added a rule for it, so newer runs ([eval/RESULTS.md](eval/RESULTS.md), 24/24) are not a held-out test.
-- In 3 of the 30 maths pairs, the only difference is a closing phrase such as "end root" (for example, the square root of x+1 versus the square root of x, plus 1). Ignoring those phrases, 27/30 pairs still sound different. This stricter count was added after run 1 and was not pre-registered.
+- In 5 of the 30 maths pairs in run 1, the only difference was a closing phrase such as "end root" (for example, the square root of x+1 versus the square root of x, plus 1). Ignoring those phrases, run 1 tells apart 25/30 pairs; the current code, 27/30. This stricter count was added after run 1 and was not pre-registered.
 - Neither test involved a blind listener.
 
 ## Where it stops
@@ -98,26 +99,9 @@ Honest notes:
 
 ## How it is built
 
-Plain HTML, CSS and JavaScript modules with no build step and no framework, so the whole app is small and works offline through a service worker.
+Plain HTML, CSS and JavaScript modules with no build step and no framework. A service worker keeps it working offline. The exam logic (`site/js/engine.js`), paper format (`paper.js`), maths-to-words (`mathspeech.js`) and checker rules (`checker.js`) are plain functions with unit tests; the screens are tested in a real browser with Playwright and axe-core.
 
-```
-site/
-  index.html, exam.html, check.html
-  js/paper.js       plain-text paper format -> questions
-  js/engine.js      exam state, palette status, time, scoring (pure functions, unit-tested)
-  js/mathspeech.js  LaTeX subset -> unambiguous spoken English
-  js/render.js      MathML (Temml) or plain-words rendering
-  js/speech.js      listen mode (Web Speech API, local voices)
-  js/exam.js        the exam screen
-  js/checker.js     13 cited rules, safe auto-fix
-  js/store.js       storage that falls back to memory when the browser blocks saving
-  js/check.js       the checker screen, Word import
-  papers/*.txt      sample papers
-tests/  unit (node:test) and browser tests (Playwright + axe-core)
-eval/   pre-registration, test sets, runner, results
-```
-
-"AI explains, code computes": no AI model runs in the app. Every number on screen comes from `engine.js`, and the browser tests check that the score on screen equals the engine's score.
+No AI model runs in the app. Every number on screen comes from `engine.js`, and the browser tests check that the score on screen equals the engine's score.
 
 ### Paper format
 
@@ -159,7 +143,7 @@ Manual script: start the aptitude paper with the screen reader on and listen mod
 
 ## Credits
 
-Designed, directed and tested by Debi. Code, research summaries and drafts written with Claude (Anthropic) as an AI assistant. See [CHANGELOG.md](CHANGELOG.md) for what was built and when.
+Designed and directed by Debi. Code, research summaries and drafts written with Claude (Anthropic) as an AI assistant. See [CHANGELOG.md](CHANGELOG.md) for what was built and when.
 
 ## Licence
 

@@ -22,3 +22,13 @@ All work in this repository was created from 19 December 2026 onwards. Times are
 - Checker: per-finding "Fix this line", "Describe this picture" and "Type this maths"; Word equations raise a blocker instead of disappearing; numbered Word lists become lettered options.
 - Offline cache: includes every file, caches only good responses, falls back after 4 seconds on a slow network. Deploy now waits for the tests.
 - Evaluations: run 1 kept unchanged as the quoted result; current results marked as no longer held-out; a stricter post-hoc maths count added (27/30).
+
+## 2026-12-19 (night): second review round
+- A paper with errors can no longer be started or opened as an exam; "Answer:" lines must be plain numbers (.5 and +5 accepted); text after an answer is reported, not added to the question.
+- Opening the quick-start link with a saved attempt focuses Resume, so one key press never wipes it; attempts save every 3 seconds and when the page is hidden.
+- Tables in questions are shown as real tables and read row by row with column names.
+- Listen mode: Escape leaves a number box; rupees with lakh and crore, dollars, units and coordinates are read correctly; more maths words (similar, congruent, inverse tangent, nCr, vectors, chemistry arrows).
+- Auto-fix leaves legal citations (Section 302/34, FIR No. 123/2024), dates and coding puzzles alone, wraps whole equations, and handles sub- and superscript digits and Greek letters.
+- Word equations are marked "[EQUATION MISSING]" at the place they were, so the checker points at the line and the teacher can retype them.
+- Deploy runs only after tests pass on a push to main; the evaluation step fails CI if an evaluation fails.
+- Home page keys corrected; README corrected (run 1 strict maths count is 25/30).

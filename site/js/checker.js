@@ -28,19 +28,19 @@ export const RULES = [
   { id: "table-no-header", severity: "warning", title: "Table without a header row", fix: "Give the table a header row so each cell is read with its column name.", sources: ["wcag131"] },
   { id: "layout-columns", severity: "warning", title: "Columns made with spaces or tabs", fix: "Use a real table or a numbered list; spaced-out columns are read as one long line.", sources: ["wcag131"] },
   { id: "inline-options", severity: "warning", title: "Several options on one line", fix: "Put each option on its own line starting with A), B), C), D).", sources: ["wcag131"] },
-  { id: "word-equation", severity: "blocker", title: "Equation made with Word's equation tool", fix: "The import cannot read Word equations, so they are missing from the text. Retype each one as maths between dollar signs, like $x^2 + 1$.", sources: ["perkins", "iitk"] },
+  { id: "word-equation", severity: "blocker", title: "Equation made with Word's equation tool", fix: "The import cannot read Word equations. [EQUATION MISSING] marks where each one was: retype it as maths between dollar signs, like $x^2 + 1$.", sources: ["perkins", "iitk"] },
   { id: "long-question", severity: "info", title: "Very long question", fix: "Split it into a short context paragraph and a separate question, so it can be re-read in parts.", sources: ["iitk"] },
 ];
 const RULE = Object.fromEntries(RULES.map(r => [r.id, r]));
 
-const UNICODE_MATHS = /[²³¹⁰⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉×÷−√π∑∫≤≥≠±∞°∠⊥∥½¼¾⅓⅔]/;
+const UNICODE_MATHS = /[²³¹⁰⁴⁵⁶⁷⁸⁹⁺⁻₀₁₂₃₄₅₆₇₈₉×÷−√π∑∫≤≥≠±∞°∠⊥∥½¼¾⅓⅔Δθ]/;
 const FIG_NOUN = "(?:figure|fig\\.|diagram|graph|picture|image|map|chart|circuit|table)";
 const FIGURE_REF = new RegExp([
   `\\b(?:in|from|see|use|using|study|observe|refer to|look at|read|examine)\\s+the\\s+(?:given\\s+|following\\s+|adjoining\\s+)?${FIG_NOUN}`,
   `\\b${FIG_NOUN}\\s+(?:above|below|given|shown|alongside|shows)`,
   `\\b(?:shown|given)\\s+(?:above|below|in the ${FIG_NOUN})`,
   `\\bthe\\s+following\\s+${FIG_NOUN}`,
-  `\\bfig\\.?\\s*\\d`,
+  `\\b(?:fig\\.?|figure|diagram|graph|chart)\\s*(?:no\\.?\\s*)?\\d`,
   `चित्र`,
 ].join("|"), "i");
 const SENSORY_PARTS = [
@@ -53,11 +53,11 @@ const SENSORY_PARTS = [
   /\b(?:top|bottom)\s+of\s+the\s+page\b/i,
 ];
 const CAPS_WORD = /\b[A-Z]{3,}\b/g;
-const GEOMETRY = /\b(?:triangle|angle|line|segment|quadrilateral|polygon|square|rectangle|circle|chord|arc|side|sides|parallelogram|rhombus|trapezium|point|points|ray|vertex|vertices|diagonal|tangent|pentagon|hexagon)s?\b/i;
+const GEOMETRY = /[Δ△∠]|\b(?:triangle|angle|line|segment|quadrilateral|polygon|square|rectangle|circle|chord|arc|side|sides|parallelogram|rhombus|trapezium|point|points|ray|vertex|vertices|diagonal|tangent|pentagon|hexagon)s?\b/i;
 // Words that are only ever emphasis when written in capitals; safe to lower-case.
 const EMPHASIS_WORDS = new Set(["NOT", "EXCEPT", "INCORRECT", "CORRECT", "FALSE", "TRUE", "NONE", "NEVER", "ALWAYS", "ONLY", "LEAST", "MOST", "BEST", "WRONG", "ALL", "BOTH", "NEITHER", "CANNOT", "MUST"]);
 const KNOWN_ACRONYMS = new Set(["GDP", "RBI", "SEBI", "GST", "PAN", "TDS", "CBSE", "NCERT", "UPSC", "ICSI", "LLB", "USA", "UK", "UN", "WHO", "DNA", "RNA", "ATP", "HCF", "LCM", "MCQ", "NUM", "TEXT", "PDF", "NOTE", "SI", "IPC", "CRPC", "CPC", "NGO", "MSME", "FDI", "IMF", "WTO", "ISRO", "NASA", "AIDS", "HIV", "LED", "CPU", "RAM", "ROM", "URL", "HTML", "API", "BMI", "IST", "AM", "PM", "ATM", "EMI", "IFSC", "UPI", "KYC", "NEFT", "RTGS", "IMPS", "LLP", "AGM", "EGM", "CSR", "CEO", "CFO", "MOA", "AOA", "NCLT", "SEZ", "FEMA", "RTI",
-  "IIT", "IIM", "NIT", "JEE", "NEET", "NTA", "AIIMS", "IRDAI", "ICAI", "CUET", "GATE", "SSC", "UGC", "CLAT", "AIBE", "ICSE", "ISC", "CTET", "TET", "IBPS", "SBI", "LIC", "NABARD", "DRDO", "BARC", "CSIR", "ICMR", "NITI", "BJP", "INC", "CAG", "CBI", "ECI", "NHRC", "BHIM", "AADHAAR", "COVID", "UNESCO", "UNICEF", "NATO", "ASEAN", "SAARC", "BRICS", "OPEC", "IUPAC", "NCR", "PSU", "GSTIN", "CGPA", "SGPA", "OMR", "CBT", "PWD", "PWBD", "RPWD", "MCA", "BBA", "MBA", "BCA", "BSC", "MSC", "PHD", "USB", "WIFI", "GPS", "LCD", "AC", "DC", "EMF", "SHM", "NAND", "NOR", "XOR", "AND", "OR", "SQL", "CSS", "HTTP", "HTTPS", "TCP", "IP", "LAN", "WAN", "RBC", "WBC", "DDT", "CFC", "LPG", "CNG", "PVC", "NDA", "UPA", "IAS", "IPS", "IFS", "IRS"]);
+  "IIT", "IIM", "FIR", "POCSO", "NDPS", "UAPA", "PMLA", "NIT", "JEE", "NEET", "NTA", "AIIMS", "IRDAI", "ICAI", "CUET", "GATE", "SSC", "UGC", "CLAT", "AIBE", "ICSE", "ISC", "CTET", "TET", "IBPS", "SBI", "LIC", "NABARD", "DRDO", "BARC", "CSIR", "ICMR", "NITI", "BJP", "INC", "CAG", "CBI", "ECI", "NHRC", "BHIM", "AADHAAR", "COVID", "UNESCO", "UNICEF", "NATO", "ASEAN", "SAARC", "BRICS", "OPEC", "IUPAC", "NCR", "PSU", "GSTIN", "CGPA", "SGPA", "OMR", "CBT", "PWD", "PWBD", "RPWD", "MCA", "BBA", "MBA", "BCA", "BSC", "MSC", "PHD", "USB", "WIFI", "GPS", "LCD", "AC", "DC", "EMF", "SHM", "NAND", "NOR", "XOR", "AND", "OR", "SQL", "CSS", "HTTP", "HTTPS", "TCP", "IP", "LAN", "WAN", "RBC", "WBC", "DDT", "CFC", "LPG", "CNG", "PVC", "NDA", "UPA", "IAS", "IPS", "IFS", "IRS"]);
 
 // Options squeezed onto one line, e.g. "A) 34  B) 52  C) 25" or "(a) x (b) y (c) z".
 // Needs A, B and C in order, starting the line. A dot closer ("A. ") counts only
@@ -70,14 +70,18 @@ export function findInlineOptions(line) {
     const letter = (m[3] || m[4] || m[5]).toUpperCase();
     hits.push({ at: m.index + m[1].length, letter, len: m[0].length - m[1].length });
   }
-  if (hits.length < 3 || hits[0].at !== line.search(/\S/)) return null;
+  if (hits.length < 3) return null;
+  const before = line.slice(0, hits[0].at).trim();
+  if (before && !/[:?]$/.test(before)) return null;
   const seq = [];
   for (const h of hits) {
     const want = String.fromCharCode(65 + seq.length);
     if (h.letter === want) seq.push(h);
   }
   if (seq.length < 3 || seq[0].letter !== "A") return null;
-  return seq.map((h, k) => ({ key: h.letter, text: line.slice(h.at + h.len, k + 1 < seq.length ? seq[k + 1].at : undefined).trim() }));
+  const opts = seq.map((h, k) => ({ key: h.letter, text: line.slice(h.at + h.len, k + 1 < seq.length ? seq[k + 1].at : undefined).trim() }));
+  opts.before = before;
+  return opts;
 }
 
 function looksUndescribed(alt) {
@@ -150,7 +154,8 @@ export function checkBlocks(blocks) {
     if (FIGURE_REF.test(plain) && !pictureNearby && !hasNearbyDescription(blocks, idx)) add("figure-reference", idx, text);
     if (SENSORY_PARTS.some(r => r.test(plain))) add("sensory-instruction", idx, text);
     if (UNICODE_MATHS.test(plain)) add("unicode-maths", idx, text);
-    if (/\b[A-Za-z0-9)]\^\(?[A-Za-z0-9]/.test(plain) || slashFractions(plain).length) add("caret-or-slash-maths", idx, text);
+    if (/\[EQUATION MISSING/.test(text)) add("word-equation", idx, text);
+    if (/\b[A-Za-z0-9)]\^\(?-?[A-Za-z0-9]/.test(plain) || slashFractions(plain).length) add("caret-or-slash-maths", idx, text);
     if (capsProblems(plain).length) add("all-caps", idx, text);
     if (/_{3,}|\.{6,}/.test(plain)) add("blank-line", idx, text);
     if (b.table && !b.table.headerRow) add("table-no-header", idx, text);
@@ -168,18 +173,33 @@ export function summarize(findings) {
 }
 
 const SLASH_FRAC = /(^|[\s(])(\d+)\s*\/\s*(\d+)(?=[\s).,?*;:]|$)/g;
+// Not a fraction: 24/7, years (45/2019), legal and roll numbers (Section 302/34, FIR No. 123/2024), dates (on 1/1).
+const NOT_FRACTION_BEFORE = /(?:\b(?:sections?|secs?\.?|s\.|no\.?|nos\.?|numbers?|fir|articles?|arts?\.?|u\/s|rules?|orders?|case|roll|regd\.?|reg\.?|petition|appeal|suit|crl\.?|on|dated|date|ipc|crpc)\s*(?:\([A-Za-z]+\)\s*)?(?:no\.?\s*)?)$/i;
+function notFraction(full, index, a, b) {
+  if (a === "24" && b === "7") return true;
+  if (/^(?:19|20)\d\d$/.test(b)) return true;
+  if (NOT_FRACTION_BEFORE.test(full.slice(Math.max(0, index - 40), index))) return true;
+  return false;
+}
 function slashFractions(plain) {
-  return [...plain.matchAll(SLASH_FRAC)].filter(m => !(m[2] === "24" && m[3] === "7"));
+  return [...plain.matchAll(SLASH_FRAC)].filter(m => !notFraction(plain, m.index + m[1].length, m[2], m[3]));
 }
 
-const SYM = { "²": "^2", "³": "^3", "¹": "^1", "⁰": "^0", "⁴": "^4", "×": " \\times ", "÷": " \\div ", "−": "-", "π": "\\pi ", "≤": " \\le ", "≥": " \\ge ", "≠": " \\ne ", "±": " \\pm ", "°": "^\\circ ", "½": "\\frac{1}{2}", "¼": "\\frac{1}{4}", "¾": "\\frac{3}{4}", "∞": "\\infty ", "∠": "\\angle " };
-const FIXABLE = /[²³¹⁰⁴×÷−√π≤≥≠±°½¼¾∞∠]/;
+const SUP = { "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4", "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9", "⁺": "+", "⁻": "-", "ⁿ": "n" };
+const SUB = { "₀": "0", "₁": "1", "₂": "2", "₃": "3", "₄": "4", "₅": "5", "₆": "6", "₇": "7", "₈": "8", "₉": "9" };
+const SYM = { "θ": "\\theta ", "α": "\\alpha ", "β": "\\beta ", "γ": "\\gamma ", "λ": "\\lambda ", "μ": "\\mu ", "σ": "\\sigma ", "φ": "\\phi ", "ω": "\\omega ", "Δ": "\\triangle ", "×": " \\times ", "÷": " \\div ", "−": "-", "π": "\\pi ", "≤": " \\le ", "≥": " \\ge ", "≠": " \\ne ", "±": " \\pm ", "°": "^\\circ ", "½": "\\frac{1}{2}", "¼": "\\frac{1}{4}", "¾": "\\frac{3}{4}", "∞": "\\infty ", "∠": "\\angle " };
+const FIXABLE = /[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿ₀₁₂₃₄₅₆₇₈₉×÷−√π≤≥≠±°½¼¾∞∠Δθαβγλμσφω]/;
 const IS_OP = /^(?:[=+\-×÷−≤≥≠±<>]|\\times|\\div)$/;
-const IS_OPERAND = /^[(]*(?:\d+(?:\.\d+)?|[A-Za-z])[)]*$/;
+const OPERAND_CORE = String.raw`(?:\d+\/\d+|\d+(?:\.\d+)?[A-Za-z]{0,2}|[A-Za-z])`;
+const IS_OPERAND = new RegExp(String.raw`^[(\[]*${OPERAND_CORE}(?:[()\[\]]+${OPERAND_CORE})*[)\]]*$`);
 
 function toLatex(span) {
   let out = span.replace(/√\s*\(([^()]*)\)/g, "\\sqrt{$1}").replace(/√\s*([0-9A-Za-z.]+)/g, "\\sqrt{$1}");
-  out = out.replace(/[²³¹⁰⁴×÷−π≤≥≠±°½¼¾∞∠]/g, c => SYM[c]);
+  out = out.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿ]+/g, r => { const v = [...r].map(c => SUP[c]).join(""); return v.length === 1 ? "^" + v : "^{" + v + "}"; });
+  out = out.replace(/[₀₁₂₃₄₅₆₇₈₉]+/g, r => { const v = [...r].map(c => SUB[c]).join(""); return v.length === 1 ? "_" + v : "_{" + v + "}"; });
+  out = out.replace(/(\d+)\/(\d+)/g, "\\frac{$1}{$2}");
+  out = out.replace(/(^|[^\\A-Za-z])(log|ln|sin|cos|tan|sec|cot)(?![A-Za-z])/g, "$1\\$2 ");
+  out = out.replace(/[×÷−π≤≥≠±°½¼¾∞∠Δθαβγλμσφω]/g, c => SYM[c]);
   return out.replace(/\s+/g, " ").replace(/\s+([)^])/g, "$1").trim();
 }
 
@@ -219,11 +239,15 @@ function wrapUnicode(text) {
 // Fixes applied to text outside $...$ only.
 function fixPlain(seg) {
   let out = seg.replace(/_{3,}|\.{6,}/g, "blank").replace(/°\s?C\b/g, " degrees Celsius").replace(/°\s?F\b/g, " degrees Fahrenheit");
-  out = out.replace(CAPS_WORD, w => EMPHASIS_WORDS.has(w) ? w.toLowerCase() : w);
+  // Lower-case emphasis words only when no other capitalised word on the line could make
+  // them part of a coding puzzle ("If CAT is coded as DBU, how is ALL coded?") or a name ("NOT gate").
+  const caps = out.match(CAPS_WORD) || [];
+  const codingLine = caps.some(w => !EMPHASIS_WORDS.has(w) && !KNOWN_ACRONYMS.has(w) && !/^[IVXLCDM]+$/.test(w)) || /\b(?:coded?|written as|code language|gates?)\b/i.test(out);
+  if (!codingLine) out = out.replace(CAPS_WORD, w => EMPHASIS_WORDS.has(w) ? w.toLowerCase() : w);
   if (FIXABLE.test(out)) out = wrapUnicode(out);
   return out.split(/(\$[^$]*\$)/).map(p => p.startsWith("$") ? p : p
-    .replace(SLASH_FRAC, (m, pre, a, b) => (a === "24" && b === "7") ? m : `${pre}$\\frac{${a}}{${b}}$`)
-    .replace(/(^|[^\w$\\])([A-Za-z0-9]+)\^([A-Za-z0-9]+)\b(?!\s*\()/g, (m, pre, a, b) => `${pre}$${a}^{${b}}$`)).join("");
+    .replace(SLASH_FRAC, (m, pre, a, b, off, full) => notFraction(full, off + pre.length, a, b) ? m : `${pre}$\\frac{${a}}{${b}}$`)
+    .replace(/(^|[^\w$\\])([A-Za-z0-9]+)\^(-?[A-Za-z0-9]+)\b(?!\s*\()/g, (m, pre, a, b) => `${pre}$${a}^{${b}}$`)).join("");
 }
 
 function fixLine(line) {
@@ -239,7 +263,7 @@ export function autoFix(text) {
     if (/^\s*(Title|Minutes|Negative|Language|Answer|Diagram|Explanation)\s*:/i.test(line)) return line;
     if (/^\s*Q\s*\d*\s*\[/i.test(line)) return line;
     const opts = findInlineOptions(line);
-    if (opts) return opts.map(o => `${o.key}) ${fixLine(o.text)}`).join("\n");
+    if (opts) return [...(opts.before ? [fixLine(opts.before)] : []), ...opts.map(o => `${o.key}) ${fixLine(o.text)}`)].join("\n");
     const lead = (line.match(/^\s*(?:\(?[A-Ha-h][).]|\d+[).])\s+/) || [""])[0];
     return lead + fixLine(line.slice(lead.length));
   }).join("\n");

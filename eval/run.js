@@ -120,4 +120,5 @@ md.push("", "</details>", "");
 md.push("## Limitations", "", "- Both test sets were written by the team, not sampled from real papers, so they can share our blind spots.", "- E1 measures whether a problem is flagged at all, not whether the suggested fix is right.", "- In some E2 pairs the only difference is a closing phrase (end root, end power), following the ClearSpeak style. A listener has to catch that phrase.", "- E2 shows that our wording keeps expressions apart. It does not show that listeners understand it, or how NVDA, JAWS or VoiceOver read the MathML version. That needs blind users.", "");
 await writeFile(here("./RESULTS.md"), md.join("\n"));
 console.log(md.slice(0, 16).join("\n"));
+if (!passE1 || !passE2) process.exitCode = 1;
 console.log(`E2 ours ${e2.ours}/${n2}, baseline ${e2.base}/${n2}, strict post-hoc ${e2.strict}/${n2}`);
