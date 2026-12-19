@@ -28,5 +28,8 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+      # If Pages is also building from the branch, let that finish first so this deploy is the last one.
+      - name: Wait for any branch build to finish
+        run: sleep 75
       - id: deployment
         uses: actions/deploy-pages@v4
