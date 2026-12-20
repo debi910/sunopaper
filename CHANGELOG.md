@@ -38,3 +38,6 @@ All work in this repository was created from 19 December 2026 onwards. Times are
 - Motion follows Emil Kowalski's design-engineering rules (github.com/emilkowalski/skills): only rare events animate, ease-out under 300 ms, press feedback, hover only on real pointers, nothing on keyboard actions, reduced-motion respected.
 - Home page live demo: answer two real questions, hear them, lights out with captions, and a teacher tab that runs the real checker as you type.
 - Start screen settings in a grid; phone header no longer sticky; new screenshots.
+
+## 2026-12-20
+- README: demo video link, and a Related work section naming existing exam tools for blind candidates (searched GitHub on 20 December 2026).

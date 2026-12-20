@@ -6,6 +6,8 @@
 
 **Live demo:** https://debi910.github.io/sunopaper/ · no sign-up, no key, works on a phone, works offline after the first visit.
 
+**Demo video (2:35, captioned):** https://youtu.be/VuX--UTcyOE
+
 | For a blind candidate | Today | With SunoPaper |
 |---|---|---|
 | Practising the exam screen | Candidates report there are "no official mock computer-based exams" to practise on ([AccessIndia, Dec 2025](https://www.mail-archive.com/accessindia@accessindia.org.in/msg149181.html)) | A timed practice exam with the question palette, Save & Next, mark for review and negative marking, by keyboard and screen reader or by its own voice |
@@ -92,6 +94,16 @@ Honest notes:
 - Equations made with Word's equation tool are flagged, not imported: retype them as `$...$`.
 - No accounts, no server, no personal data. Papers and attempts stay in the browser's local storage.
 - **Not yet tested with blind candidates.** Automated checks cover keyboard-only use, listen mode and axe-core; hands-on screen reader results are added below as they are run. Our test sets are synthetic and written by us.
+
+## Related work
+
+Audio and screen-reader exam tools for blind candidates already exist. We searched GitHub on 20 December 2026; these are the closest we found:
+
+- [VoiceExam NG](https://github.com/charlesmiz/Accessible-Examination-System) (December 2026): an offline audio exam station for blind university candidates in Nigeria, with a lecturer studio that imports Word files and flags maths symbols for pronunciation. Multiple-choice and true/false questions, read by its own voice.
+- [Better-Exam](https://github.com/Azure-AI/Better-Exam) (2021) and [ExamPal](https://github.com/Vijay-V-Repo/ExamPal) (2021): an exam hosting service and a voice-controlled exam system for visually impaired users.
+- [Accessible Exam Software for Blind Students](https://github.com/SuyashS13/Accessible-Exam-Software-for-Blind-Students) (2024) and [Visually Impaired Exam Assistant](https://github.com/nathnaeltk/visually-impaired-exam-assistant) (2024): voice-based quiz and exam apps.
+
+SunoPaper does not claim to be the first. What it focuses on: rehearsing the Indian computer-based exam layout (palette, Save & Next, mark for review, negative marking) with the candidate's own screen reader, maths read as MathML or unambiguous words, numeric-answer questions, and a teacher-side checker that finds and fixes the parts of a paper that break when read aloud.
 
 ## Real, test-mode, synthetic
 
