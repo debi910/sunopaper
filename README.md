@@ -6,6 +6,13 @@
 
 **Live demo:** https://debi910.github.io/sunopaper/ · no sign-up, no key, works on a phone, works offline after the first visit.
 
+| For a blind candidate | Today | With SunoPaper |
+|---|---|---|
+| Practising the exam screen | Candidates report there are "no official mock computer-based exams" to practise on ([AccessIndia, Dec 2025](https://www.mail-archive.com/accessindia@accessindia.org.in/msg149181.html)) | A timed practice exam with the question palette, Save & Next, mark for review and negative marking, by keyboard and screen reader or by its own voice |
+| Maths | Often a picture or look-alike symbols that a screen reader skips or misreads ([Perkins](https://www.perkins.org/resource/accessibility-of-common-math-worksheet-formats/)) | Read as unambiguous words ("the square root of x, end root, plus 1") or as real MathML |
+| Diagrams | Usually no description | The teacher's description is read with the question; the checker blocks pictures with none |
+| After the test | A score | Explanations, time per question, and a retry of only the questions missed or skipped |
+
 ![The practice exam: question 8 of 8 with a diagram description, four options and the question list showing answered, marked and unvisited questions](docs/img/exam-question.png)
 
 ## For judges: try it in 30 seconds
